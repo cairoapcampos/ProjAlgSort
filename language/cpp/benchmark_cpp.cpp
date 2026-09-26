@@ -1,0 +1,399 @@
+#include "sorting_algorithms.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+
+// ============================================================
+// Tipos auxiliares
+// ============================================================
+
+using FuncaoOrdenacao =
+    void (*)(
+        std::vector<int>&,
+        int
+    );
+
+
+struct Algoritmo {
+    std::string nome;
+    FuncaoOrdenacao funcao;
+};
+
+
+// ============================================================
+// Configuração do experimento
+// ============================================================
+
+const std::vector<int> tamanhos = {
+    100,
+    1000,
+    10000,
+    100000
+};
+
+
+const std::vector<std::string> tipos_entrada = {
+    "crescente",
+    "decrescente",
+    "aleatoria"
+};
+
+
+const std::vector<Algoritmo> algoritmos = {
+    {"Radix Sort", radix_sort},
+    {"Heap Sort", heap_sort},
+    {"Shell Sort", shell_sort}
+};
+
+
+const int quantidade_execucoes = 15;
+
+
+// ============================================================
+// Carregamento das entradas
+// ============================================================
+
+std::vector<int> carregar_entrada(
+    const std::filesystem::path& nome_arquivo
+) {
+    std::vector<int> A;
+
+
+    std::ifstream arquivo(
+        nome_arquivo
+    );
+
+
+    if (!arquivo.is_open()) {
+
+        throw std::runtime_error(
+            "Nao foi possivel abrir o arquivo de entrada: " +
+            nome_arquivo.string()
+        );
+    }
+
+
+    int valor;
+
+
+    while (arquivo >> valor) {
+
+        A.push_back(
+            valor
+        );
+    }
+
+
+    return A;
+}
+
+
+// ============================================================
+// Execução do experimento
+// ============================================================
+
+std::vector<std::pair<int, double>> executar_experimento(
+    FuncaoOrdenacao algoritmo,
+    const std::vector<int>& A_base
+) {
+    int n =
+        static_cast<int>(
+            A_base.size()
+        );
+
+
+    std::vector<int> resultado_esperado =
+        A_base;
+
+
+    std::sort(
+        resultado_esperado.begin(),
+        resultado_esperado.end()
+    );
+
+
+    std::vector<std::pair<int, double>> tempos;
+
+
+    // ========================================================
+    // Aquecimento
+    // ========================================================
+
+    std::vector<int> A =
+        A_base;
+
+
+    algoritmo(
+        A,
+        n
+    );
+
+
+    if (A != resultado_esperado) {
+
+        throw std::runtime_error(
+            "Erro na ordenacao durante o aquecimento."
+        );
+    }
+
+
+    // ========================================================
+    // Execuções cronometradas
+    // ========================================================
+
+    for (
+        int execucao = 1;
+        execucao <= quantidade_execucoes;
+        execucao++
+    ) {
+        // A cópia não faz parte da medição.
+        A =
+            A_base;
+
+
+        auto inicio =
+            std::chrono::steady_clock::now();
+
+
+        algoritmo(
+            A,
+            n
+        );
+
+
+        auto fim =
+            std::chrono::steady_clock::now();
+
+
+        // A validação também fica fora da medição.
+        if (A != resultado_esperado) {
+
+            throw std::runtime_error(
+                "O algoritmo produziu uma ordenacao incorreta."
+            );
+        }
+
+
+        long long tempo_ns =
+            std::chrono::duration_cast<
+                std::chrono::nanoseconds
+            >(
+                fim - inicio
+            ).count();
+
+
+        double tempo_ms =
+            tempo_ns / 1000000.0;
+
+
+        tempos.push_back(
+            std::make_pair(
+                execucao,
+                tempo_ms
+            )
+        );
+    }
+
+
+    return tempos;
+}
+
+
+// ============================================================
+// Benchmark
+// ============================================================
+
+int main(
+    int argc,
+    char* argv[]
+) {
+    try {
+
+        if (argc < 1) {
+
+            throw std::runtime_error(
+                "Nao foi possivel determinar o caminho do programa."
+            );
+        }
+
+
+        // ====================================================
+        // Diretórios do projeto
+        // ====================================================
+
+        std::filesystem::path caminho_executavel =
+             std::filesystem::absolute(
+                  argv[0]
+             ).lexically_normal();
+
+
+        std::filesystem::path diretorio_cpp =
+            caminho_executavel.parent_path();
+
+
+        std::filesystem::path diretorio_projeto =
+            diretorio_cpp
+                .parent_path()
+                .parent_path();
+
+
+        std::filesystem::path diretorio_entradas =
+            diretorio_projeto /
+            "input";
+
+
+        std::filesystem::path diretorio_resultados =
+            diretorio_projeto /
+            "results" /
+            "benchmarks";
+
+
+        std::filesystem::create_directories(
+            diretorio_resultados
+        );
+
+
+        std::filesystem::path arquivo_resultados =
+            diretorio_resultados /
+            "benchmark_results_cpp.csv";
+
+
+        std::ofstream arquivo(
+            arquivo_resultados
+        );
+
+
+        if (!arquivo.is_open()) {
+
+            throw std::runtime_error(
+                "Nao foi possivel criar o arquivo de resultados."
+            );
+        }
+
+
+        arquivo << std::fixed
+                << std::setprecision(6);
+
+
+        arquivo
+            << "algoritmo,"
+            << "entrada,"
+            << "n,"
+            << "execucao,"
+            << "tempo_ms\n";
+
+
+        for (
+            const Algoritmo& algoritmo :
+            algoritmos
+        ) {
+            for (
+                const std::string& tipo_entrada :
+                tipos_entrada
+            ) {
+                for (
+                    int n :
+                    tamanhos
+                ) {
+                    std::filesystem::path nome_arquivo =
+                        diretorio_entradas /
+                        (
+                            tipo_entrada +
+                            "_" +
+                            std::to_string(n) +
+                            ".csv"
+                        );
+
+
+                    std::vector<int> A_base =
+                        carregar_entrada(
+                            nome_arquivo
+                        );
+
+
+                    if (
+                        static_cast<int>(
+                            A_base.size()
+                        ) != n
+                    ) {
+                        throw std::runtime_error(
+                            "Quantidade incorreta de elementos no arquivo: " +
+                            nome_arquivo.string()
+                        );
+                    }
+
+
+                    std::cout
+                        << algoritmo.nome
+                        << " - "
+                        << tipo_entrada
+                        << " - "
+                        << n
+                        << "\n";
+
+
+                    std::vector<std::pair<int, double>> tempos =
+                        executar_experimento(
+                            algoritmo.funcao,
+                            A_base
+                        );
+
+
+                    for (
+                        const std::pair<int, double>& resultado :
+                        tempos
+                    ) {
+                        arquivo
+                            << algoritmo.nome
+                            << ","
+                            << tipo_entrada
+                            << ","
+                            << n
+                            << ","
+                            << resultado.first
+                            << ","
+                            << resultado.second
+                            << "\n";
+                    }
+                }
+            }
+        }
+
+
+        arquivo.close();
+
+
+        std::cout
+            << "\n"
+            << "Benchmark concluido."
+            << "\n"
+            << "Resultados salvos em: "
+            << arquivo_resultados
+            << "\n";
+
+
+        return 0;
+    }
+
+
+    catch (
+        const std::exception& erro
+    ) {
+        std::cerr
+            << "Erro: "
+            << erro.what()
+            << "\n";
+
+
+        return 1;
+    }
+}

@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# C++ build artifacts
+*.o
+*.obj
+*.so
+*.dylib
+*.exe
+*.out
+language/cpp/benchmark_cpp
+build/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+_deps/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Generated outputs (keep folder structure, ignore generated files)
+results/*
+!results/*/
+results/*/*
+!results/*/.gitkeep
+
+tables/*
+!tables/*/
+tables/*/*
+!tables/*/.gitkeep
+
+graphs/*
+!graphs/*/
+graphs/*/*
+!graphs/*/.gitkeep
+
+# Only the input generator script is versioned, not the generated CSVs.
+input/*
+!input/generate_inputs.py

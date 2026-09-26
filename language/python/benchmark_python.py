@@ -1,0 +1,223 @@
+import csv
+import time
+from pathlib import Path
+
+from sorting_algorithms import radix_sort
+from sorting_algorithms import heap_sort
+from sorting_algorithms import shell_sort
+
+
+# ============================================================
+# Diretórios do projeto
+# ============================================================
+
+diretorio_atual = Path(__file__).resolve().parent
+diretorio_projeto = diretorio_atual.parent.parent
+
+diretorio_entradas = diretorio_projeto / "input"
+diretorio_resultados = (
+    diretorio_projeto /
+    "results" /
+    "benchmarks"
+)
+
+
+# ============================================================
+# Configuração do experimento
+# ============================================================
+
+tamanhos = [
+    100,
+    1000,
+    10000,
+    100000
+]
+
+
+tipos_entrada = [
+    "crescente",
+    "decrescente",
+    "aleatoria"
+]
+
+
+algoritmos = [
+    ("Radix Sort", radix_sort),
+    ("Heap Sort", heap_sort),
+    ("Shell Sort", shell_sort)
+]
+
+
+quantidade_execucoes = 15
+
+
+# ============================================================
+# Carregamento das entradas
+# ============================================================
+
+def carregar_entrada(nome_arquivo):
+    A = []
+
+    with open(nome_arquivo, "r") as arquivo:
+        leitor = csv.reader(arquivo)
+
+        for linha in leitor:
+            A.append(int(linha[0]))
+
+    return A
+
+
+# ============================================================
+# Execução do experimento
+# ============================================================
+
+def executar_experimento(algoritmo, A_base):
+
+    n = len(A_base)
+
+    resultado_esperado = sorted(A_base)
+
+    tempos = []
+
+
+    # ========================================================
+    # Aquecimento
+    # ========================================================
+
+    A = A_base.copy()
+
+    algoritmo(A, n)
+
+    if A != resultado_esperado:
+        raise RuntimeError(
+            "Erro na ordenação durante o aquecimento."
+        )
+
+
+    # ========================================================
+    # Execuções cronometradas
+    # ========================================================
+
+    for execucao in range(1, quantidade_execucoes + 1):
+
+        # A cópia não faz parte da medição.
+        A = A_base.copy()
+
+
+        inicio = time.perf_counter_ns()
+
+        algoritmo(A, n)
+
+        fim = time.perf_counter_ns()
+
+
+        # A validação também fica fora da medição.
+        if A != resultado_esperado:
+            raise RuntimeError(
+                "O algoritmo produziu uma ordenação incorreta."
+            )
+
+
+        # Converte nanossegundos para milissegundos.
+        tempo_ms = (
+            (fim - inicio) / 1_000_000
+        )
+
+
+        tempos.append(
+            (execucao, tempo_ms)
+        )
+
+
+    return tempos
+
+
+# ============================================================
+# Benchmark
+# ============================================================
+
+def main():
+
+    diretorio_resultados.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+
+    arquivo_resultados = (
+        diretorio_resultados /
+        "benchmark_results_python.csv"
+    )
+
+
+    with open(
+        arquivo_resultados,
+        "w",
+        newline=""
+    ) as arquivo:
+
+        escritor = csv.writer(arquivo)
+
+
+        escritor.writerow([
+            "algoritmo",
+            "entrada",
+            "n",
+            "execucao",
+            "tempo_ms"
+        ])
+
+
+        for nome_algoritmo, algoritmo in algoritmos:
+
+            for tipo_entrada in tipos_entrada:
+
+                for n in tamanhos:
+
+                    nome_arquivo = (
+                        diretorio_entradas /
+                        f"{tipo_entrada}_{n}.csv"
+                    )
+
+
+                    A_base = carregar_entrada(
+                        nome_arquivo
+                    )
+
+
+                    print(
+                        nome_algoritmo,
+                        "-",
+                        tipo_entrada,
+                        "-",
+                        n
+                    )
+
+
+                    tempos = executar_experimento(
+                        algoritmo,
+                        A_base
+                    )
+
+
+                    for execucao, tempo_ms in tempos:
+
+                        escritor.writerow([
+                            nome_algoritmo,
+                            tipo_entrada,
+                            n,
+                            execucao,
+                            f"{tempo_ms:.6f}"
+                    ])
+
+
+    print()
+    print("Benchmark concluído.")
+    print(
+        "Resultados salvos em:",
+        arquivo_resultados
+    )
+
+
+if __name__ == "__main__":
+    main()
