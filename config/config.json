@@ -1,0 +1,15 @@
+{
+    "tamanhos": [
+        100,
+        1000,
+        10000,
+        100000
+    ],
+    "tipos_entrada": [
+        "crescente",
+        "decrescente",
+        "aleatoria"
+    ],
+    "quantidade_execucoes": 15,
+    "semente_aleatoria": 42
+}

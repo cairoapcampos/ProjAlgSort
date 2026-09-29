@@ -1,4 +1,5 @@
 import csv
+import json
 import time
 from pathlib import Path
 
@@ -14,11 +15,21 @@ from sorting_algorithms import shell_sort
 diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
-diretorio_entradas = diretorio_projeto / "input"
+diretorio_entradas = (
+    diretorio_projeto /
+    "input"
+)
+
 diretorio_resultados = (
     diretorio_projeto /
     "results" /
     "benchmarks"
+)
+
+arquivo_config = (
+    diretorio_projeto /
+    "config" /
+    "config.json"
 )
 
 
@@ -26,18 +37,29 @@ diretorio_resultados = (
 # Configuração do experimento
 # ============================================================
 
-tamanhos = [
-    100,
-    1000,
-    10000,
-    100000
+with open(
+    arquivo_config,
+    "r",
+    encoding="utf-8"
+) as arquivo:
+
+    configuracao = json.load(
+        arquivo
+    )
+
+
+tamanhos = configuracao[
+    "tamanhos"
 ]
 
 
-tipos_entrada = [
-    "crescente",
-    "decrescente",
-    "aleatoria"
+tipos_entrada = configuracao[
+    "tipos_entrada"
+]
+
+
+quantidade_execucoes = configuracao[
+    "quantidade_execucoes"
 ]
 
 
@@ -48,21 +70,30 @@ algoritmos = [
 ]
 
 
-quantidade_execucoes = 15
-
-
 # ============================================================
 # Carregamento das entradas
 # ============================================================
 
 def carregar_entrada(nome_arquivo):
+
     A = []
 
-    with open(nome_arquivo, "r") as arquivo:
-        leitor = csv.reader(arquivo)
+    with open(
+        nome_arquivo,
+        "r"
+    ) as arquivo:
+
+        leitor = csv.reader(
+            arquivo
+        )
 
         for linha in leitor:
-            A.append(int(linha[0]))
+
+            A.append(
+                int(
+                    linha[0]
+                )
+            )
 
     return A
 
@@ -71,11 +102,18 @@ def carregar_entrada(nome_arquivo):
 # Execução do experimento
 # ============================================================
 
-def executar_experimento(algoritmo, A_base):
+def executar_experimento(
+    algoritmo,
+    A_base
+):
 
-    n = len(A_base)
+    n = len(
+        A_base
+    )
 
-    resultado_esperado = sorted(A_base)
+    resultado_esperado = sorted(
+        A_base
+    )
 
     tempos = []
 
@@ -86,9 +124,13 @@ def executar_experimento(algoritmo, A_base):
 
     A = A_base.copy()
 
-    algoritmo(A, n)
+    algoritmo(
+        A,
+        n
+    )
 
     if A != resultado_esperado:
+
         raise RuntimeError(
             "Erro na ordenação durante o aquecimento."
         )
@@ -98,7 +140,10 @@ def executar_experimento(algoritmo, A_base):
     # Execuções cronometradas
     # ========================================================
 
-    for execucao in range(1, quantidade_execucoes + 1):
+    for execucao in range(
+        1,
+        quantidade_execucoes + 1
+    ):
 
         # A cópia não faz parte da medição.
         A = A_base.copy()
@@ -106,13 +151,17 @@ def executar_experimento(algoritmo, A_base):
 
         inicio = time.perf_counter_ns()
 
-        algoritmo(A, n)
+        algoritmo(
+            A,
+            n
+        )
 
         fim = time.perf_counter_ns()
 
 
         # A validação também fica fora da medição.
         if A != resultado_esperado:
+
             raise RuntimeError(
                 "O algoritmo produziu uma ordenação incorreta."
             )
@@ -120,12 +169,16 @@ def executar_experimento(algoritmo, A_base):
 
         # Converte nanossegundos para milissegundos.
         tempo_ms = (
-            (fim - inicio) / 1_000_000
+            (fim - inicio) /
+            1_000_000
         )
 
 
         tempos.append(
-            (execucao, tempo_ms)
+            (
+                execucao,
+                tempo_ms
+            )
         )
 
 
@@ -156,7 +209,9 @@ def main():
         newline=""
     ) as arquivo:
 
-        escritor = csv.writer(arquivo)
+        escritor = csv.writer(
+            arquivo
+        )
 
 
         escritor.writerow([
@@ -208,11 +263,15 @@ def main():
                             n,
                             execucao,
                             f"{tempo_ms:.6f}"
-                    ])
+                        ])
 
 
     print()
-    print("Benchmark concluído.")
+
+    print(
+        "Benchmark concluído."
+    )
+
     print(
         "Resultados salvos em:",
         arquivo_resultados

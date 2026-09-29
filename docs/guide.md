@@ -11,14 +11,17 @@ Python 3
 python3-venv
 g++
 CMake
+nlohmann-json3-dev
 ```
 
 No Ubuntu, Linux Mint e distribuições derivadas:
 
 ```bash
 sudo apt update
-sudo apt install python3 python3-venv python3-pip g++ cmake
+sudo apt install python3 python3-venv python3-pip nlohmann-json3-dev g++ cmake
 ```
+
+O pacote `nlohmann-json3-dev` é utilizado pelo benchmark em C++ para ler o arquivo `config/config.json`.
 
 ---
 
@@ -85,9 +88,64 @@ python -m nanobind --cmake_dir
 
 ---
 
+## 3.1 Configuração do experimento
+
+Os principais parâmetros do experimento são definidos em:
+
+```text
+config/config.json
+```
+
+Exemplo:
+
+```json
+{
+    "tamanhos": [
+        100,
+        1000,
+        10000,
+        100000,
+        1000000
+    ],
+    "tipos_entrada": [
+        "crescente",
+        "decrescente",
+        "aleatoria"
+    ],
+    "quantidade_execucoes": 15,
+    "semente_aleatoria": 42
+}
+```
+
+Os campos possuem as seguintes funções:
+
+- `tamanhos`: define os tamanhos das entradas utilizadas nos experimentos;
+- `tipos_entrada`: define os tipos de entrada que serão gerados e utilizados;
+- `quantidade_execucoes`: define a quantidade de execuções cronometradas de cada caso;
+- `semente_aleatoria`: define a semente utilizada na geração das entradas aleatórias.
+
+O mesmo arquivo é utilizado por:
+
+```text
+input/generate_inputs.py
+language/python/benchmark_python.py
+language/cpp/benchmark_cpp.cpp
+language/pycpp/benchmark_pycpp.py
+```
+
+Dessa forma, os principais parâmetros do experimento podem ser alterados em um único local.
+
+---
+
 ## 4. Gerar as entradas
 
-Caso os arquivos de entrada ainda não tenham sido criados:
+As entradas são geradas de acordo com os parâmetros definidos em:
+
+```text
+config/config.json
+```
+
+Para gerar os arquivos:
 
 ```bash
 python input/generate_inputs.py
@@ -98,6 +156,10 @@ Os arquivos serão armazenados em:
 ```text
 input/
 ```
+
+Para cada tamanho configurado, são geradas as entradas indicadas em `tipos_entrada`.
+
+As entradas aleatórias utilizam a semente definida em `semente_aleatoria`.
 
 As mesmas entradas devem ser reutilizadas pelas versões Python, Cpp e PyCpp.
 
@@ -166,6 +228,8 @@ graphs/python/
 ## 6.1 Compilar
 
 A versão C++ utiliza o padrão C++17 e otimização `-O3`.
+
+O benchmark em C++ utiliza `nlohmann/json` para ler `config/config.json`. Essa leitura ocorre antes das medições e não faz parte do tempo cronometrado dos algoritmos.
 
 ```bash
 g++ -std=c++17 -O3 \

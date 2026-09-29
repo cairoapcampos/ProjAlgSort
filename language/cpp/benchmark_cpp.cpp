@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -29,24 +30,16 @@ struct Algoritmo {
 };
 
 
-// ============================================================
-// Configuração do experimento
-// ============================================================
-
-const std::vector<int> tamanhos = {
-    100,
-    1000,
-    10000,
-    100000
+struct Configuracao {
+    std::vector<int> tamanhos;
+    std::vector<std::string> tipos_entrada;
+    int quantidade_execucoes;
 };
 
 
-const std::vector<std::string> tipos_entrada = {
-    "crescente",
-    "decrescente",
-    "aleatoria"
-};
-
+// ============================================================
+// Configuração dos algoritmos
+// ============================================================
 
 const std::vector<Algoritmo> algoritmos = {
     {"Radix Sort", radix_sort},
@@ -55,7 +48,52 @@ const std::vector<Algoritmo> algoritmos = {
 };
 
 
-const int quantidade_execucoes = 15;
+// ============================================================
+// Carregamento da configuração
+// ============================================================
+
+Configuracao carregar_configuracao(
+    const std::filesystem::path& nome_arquivo
+) {
+    std::ifstream arquivo(
+        nome_arquivo
+    );
+
+
+    if (!arquivo.is_open()) {
+
+        throw std::runtime_error(
+            "Nao foi possivel abrir o arquivo de configuracao: " +
+            nome_arquivo.string()
+        );
+    }
+
+
+    nlohmann::json dados;
+
+    arquivo >> dados;
+
+
+    Configuracao configuracao;
+
+
+    configuracao.tamanhos =
+        dados["tamanhos"]
+            .get<std::vector<int>>();
+
+
+    configuracao.tipos_entrada =
+        dados["tipos_entrada"]
+            .get<std::vector<std::string>>();
+
+
+    configuracao.quantidade_execucoes =
+        dados["quantidade_execucoes"]
+            .get<int>();
+
+
+    return configuracao;
+}
 
 
 // ============================================================
@@ -103,7 +141,8 @@ std::vector<int> carregar_entrada(
 
 std::vector<std::pair<int, double>> executar_experimento(
     FuncaoOrdenacao algoritmo,
-    const std::vector<int>& A_base
+    const std::vector<int>& A_base,
+    int quantidade_execucoes
 ) {
     int n =
         static_cast<int>(
@@ -231,9 +270,9 @@ int main(
         // ====================================================
 
         std::filesystem::path caminho_executavel =
-             std::filesystem::absolute(
-                  argv[0]
-             ).lexically_normal();
+            std::filesystem::absolute(
+                argv[0]
+            ).lexically_normal();
 
 
         std::filesystem::path diretorio_cpp =
@@ -256,6 +295,26 @@ int main(
             "results" /
             "benchmarks";
 
+
+        std::filesystem::path arquivo_config =
+            diretorio_projeto /
+            "config" /
+            "config.json";
+
+
+        // ====================================================
+        // Leitura da configuração
+        // ====================================================
+
+        Configuracao configuracao =
+            carregar_configuracao(
+                arquivo_config
+            );
+
+
+        // ====================================================
+        // Arquivo de resultados
+        // ====================================================
 
         std::filesystem::create_directories(
             diretorio_resultados
@@ -292,17 +351,21 @@ int main(
             << "tempo_ms\n";
 
 
+        // ====================================================
+        // Execução dos benchmarks
+        // ====================================================
+
         for (
             const Algoritmo& algoritmo :
             algoritmos
         ) {
             for (
                 const std::string& tipo_entrada :
-                tipos_entrada
+                configuracao.tipos_entrada
             ) {
                 for (
                     int n :
-                    tamanhos
+                    configuracao.tamanhos
                 ) {
                     std::filesystem::path nome_arquivo =
                         diretorio_entradas /
@@ -344,7 +407,8 @@ int main(
                     std::vector<std::pair<int, double>> tempos =
                         executar_experimento(
                             algoritmo.funcao,
-                            A_base
+                            A_base,
+                            configuracao.quantidade_execucoes
                         );
 
 

@@ -19,6 +19,12 @@ Os tamanhos utilizados são:
 
 As entradas aleatórias são geradas com semente fixa, garantindo reprodutibilidade.
 
+Os tamanhos, os tipos de entrada e a semente utilizada na geração das entradas são definidos em:
+
+```text
+config/config.json
+```
+
 Os mesmos arquivos de entrada são utilizados pelas três versões do experimento.
 
 ---
@@ -34,7 +40,7 @@ linguagem × algoritmo × tipo de entrada × tamanho
 são realizadas:
 
 - 1 execução de aquecimento, não contabilizada;
-- 15 execuções cronometradas.
+- 15 execuções cronometradas, conforme definido em `config/config.json`.
 
 A cópia da entrada é realizada antes da medição.
 
@@ -74,6 +80,7 @@ Os experimentos foram executados no ambiente de hardware e software descrito a s
 | pandas | 2.3.3 |
 | matplotlib | 3.10.9 |
 | CMake | 3.22.1 |
+| nlohmann-json3-dev | 3.10.5 |
 | g++ | 11.4.0 |
 
 Esse ambiente foi utilizado para a execução dos benchmarks apresentados no projeto.
@@ -108,6 +115,8 @@ conversão C++ → Python
 ```
 
 Esses custos fazem parte da medição da versão PyCpp.
+
+O benchmark em C++ utiliza `nlohmann/json` apenas para carregar `config/config.json`. A leitura da configuração ocorre antes das medições e, portanto, não faz parte do tempo cronometrado dos algoritmos.
 
 ---
 

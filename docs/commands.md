@@ -2,6 +2,12 @@
 
 Obs: Ordem recomendada para executar todo o experimento. Para o passo a passo explicado, veja o [guia de execução](guide.md).
 
+## Configuração do experimento
+
+```text
+config/config.json
+```
+
 ## Acessar ambiente virtual Python
 
 Caso o ambiente virtual `.venv` ainda não tenha sido criado em uma execução anterior, execute:
@@ -25,6 +31,7 @@ python -m pip install -r requirements.txt
 
 ## Gerar entradas
 
+As entradas são geradas de acordo com `config/config.json`.
 
 ```bash
 python input/generate_inputs.py

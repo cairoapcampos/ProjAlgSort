@@ -32,6 +32,9 @@ O objetivo é observar:
 ProjAlgSort/
 ├── .venv/
 │
+├── config/
+│   └── config.json
+│
 ├── docs/
 │   ├── img_proj_en.png
 │   ├── img_proj_pt.png
@@ -135,6 +138,14 @@ analysis/graphs/     → geração dos gráficos individuais e comparativos
 
 ## 3. Como executar
 
+Os principais parâmetros do experimento são definidos em:
+
+```text
+config/config.json
+```
+
+Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, a quantidade de execuções cronometradas e a semente utilizada na geração das entradas aleatórias.
+
 O ambiente virtual, a instalação de dependências e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
 
 ```bash
@@ -148,6 +159,6 @@ Para instruções detalhadas de cada etapa (requisitos, criação do `.venv`, co
 
 ## 4. Documentação adicional
 
-- [Metodologia e ambiente de testes](docs/methodology.md) — tipos e tamanhos de entrada, metodologia dos benchmarks, hardware e software utilizados, e observações sobre reprodutibilidade.
+- [Metodologia e ambiente de testes](docs/methodology.md) — configuração do experimento, tipos e tamanhos de entrada, metodologia dos benchmarks, hardware e software utilizados, e observações sobre reprodutibilidade.
 - [Guia de execução](docs/guide.md) — requisitos, passo a passo de cada experimento (Python, C++, PyCpp) e arquivos de resultado gerados.
 - [Resumo de comandos](docs/commands.md) — cheatsheet com todos os comandos, sem explicações, na ordem recomendada de execução.

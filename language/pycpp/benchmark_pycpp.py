@@ -1,4 +1,5 @@
 import csv
+import json
 import time
 from pathlib import Path
 
@@ -14,11 +15,21 @@ from sorting_algorithms import shell_sort
 diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
-diretorio_entradas = diretorio_projeto / "input"
+diretorio_entradas = (
+    diretorio_projeto /
+    "input"
+)
+
 diretorio_resultados = (
     diretorio_projeto /
     "results" /
     "benchmarks"
+)
+
+arquivo_config = (
+    diretorio_projeto /
+    "config" /
+    "config.json"
 )
 
 
@@ -26,18 +37,29 @@ diretorio_resultados = (
 # Configuração do experimento
 # ============================================================
 
-tamanhos = [
-    100,
-    1000,
-    10000,
-    100000
+with open(
+    arquivo_config,
+    "r",
+    encoding="utf-8"
+) as arquivo:
+
+    configuracao = json.load(
+        arquivo
+    )
+
+
+tamanhos = configuracao[
+    "tamanhos"
 ]
 
 
-tipos_entrada = [
-    "crescente",
-    "decrescente",
-    "aleatoria"
+tipos_entrada = configuracao[
+    "tipos_entrada"
+]
+
+
+quantidade_execucoes = configuracao[
+    "quantidade_execucoes"
 ]
 
 
@@ -46,9 +68,6 @@ algoritmos = [
     ("Heap Sort", heap_sort),
     ("Shell Sort", shell_sort)
 ]
-
-
-quantidade_execucoes = 15
 
 
 # ============================================================
@@ -260,6 +279,7 @@ def main():
 
 
     print()
+
     print(
         "Benchmark concluído."
     )
