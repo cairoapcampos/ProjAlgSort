@@ -6,11 +6,13 @@
 
 ## 1. Objetivo
 
-Este projeto compara o desempenho de três algoritmos de ordenação:
+Este projeto disponibiliza atualmente três algoritmos de ordenação para os experimentos:
 
 - Radix Sort
 - Heap Sort
 - Shell Sort
+
+Os algoritmos que participam de cada execução são definidos em `config/config.json`. Dessa forma, é possível executar um, dois ou os três algoritmos disponíveis sem alterar os scripts de benchmark.
 
 Os algoritmos são avaliados em três formas de implementação:
 
@@ -40,6 +42,7 @@ ProjAlgSort/
 │   ├── img_proj_pt.png
 │   ├── methodology.md
 │   ├── guide.md
+│   ├── extending.md
 │   └── commands.md
 │
 ├── input/
@@ -61,24 +64,18 @@ ProjAlgSort/
 │       ├── bindings.cpp
 │       ├── CMakeLists.txt
 │       ├── benchmark_pycpp.py
-│       └── sorting_algorithms.so
+│       └── sorting_algorithms_binding.so
 │
 ├── analysis/
 │   ├── statistics/
-│   │   ├── calculate_statistics_python.py
-│   │   ├── calculate_statistics_cpp.py
-│   │   └── calculate_statistics_pycpp.py
+│   │   └── calculate_statistics.py
 │   │
 │   ├── tables/
-│   │   ├── generate_tables_python.py
-│   │   ├── generate_tables_cpp.py
-│   │   ├── generate_tables_pycpp.py
+│   │   ├── generate_tables.py
 │   │   └── generate_comparison_tables.py
 │   │
 │   └── graphs/
-│       ├── generate_graphs_python.py
-│       ├── generate_graphs_cpp.py
-│       ├── generate_graphs_pycpp.py
+│       ├── generate_graphs.py
 │       └── generate_comparison_graphs.py
 │
 ├── results/
@@ -106,7 +103,7 @@ ProjAlgSort/
 │   # python/     → gráficos dos algoritmos em Python puro
 │   # cpp/        → gráficos dos algoritmos em C++ puro
 │   # pycpp/      → gráficos dos algoritmos via nanobind
-│   # comparison/ → comparação Python × Cpp × PyCpp
+│   # comparison/ → comparação Python × PyCpp × Cpp
 │
 ├── tables/
 │   ├── python/
@@ -134,6 +131,8 @@ analysis/tables/     → geração das tabelas individuais e comparativas
 analysis/graphs/     → geração dos gráficos individuais e comparativos
 ```
 
+Os scripts `calculate_statistics.py`, `generate_tables.py` e `generate_graphs.py` são reutilizados pelas três implementações. A implementação analisada é informada por parâmetro: `python`, `cpp` ou `pycpp`.
+
 ---
 
 ## 3. Como executar
@@ -144,7 +143,7 @@ Os principais parâmetros do experimento são definidos em:
 config/config.json
 ```
 
-Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, a quantidade de execuções cronometradas e a semente utilizada na geração das entradas aleatórias.
+Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, os algoritmos participantes, a quantidade de execuções cronometradas e a semente utilizada na geração das entradas aleatórias.
 
 O ambiente virtual, a instalação de dependências e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
 
@@ -162,3 +161,4 @@ Para instruções detalhadas de cada etapa (requisitos, criação do `.venv`, co
 - [Metodologia e ambiente de testes](docs/methodology.md) — configuração do experimento, tipos e tamanhos de entrada, metodologia dos benchmarks, hardware e software utilizados, e observações sobre reprodutibilidade.
 - [Guia de execução](docs/guide.md) — requisitos, passo a passo de cada experimento (Python, C++, PyCpp) e arquivos de resultado gerados.
 - [Resumo de comandos](docs/commands.md) — cheatsheet com todos os comandos, sem explicações, na ordem recomendada de execução.
+- [Guia de extensão](docs/extending.md) — orientação para adicionar novos algoritmos ou uma nova linguagem/forma de implementação mantendo a organização e a metodologia do projeto.

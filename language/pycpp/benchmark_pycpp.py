@@ -3,9 +3,7 @@ import json
 import time
 from pathlib import Path
 
-from sorting_algorithms import radix_sort
-from sorting_algorithms import heap_sort
-from sorting_algorithms import shell_sort
+import sorting_algorithms_binding as modulo_algoritmos
 
 
 # ============================================================
@@ -63,11 +61,62 @@ quantidade_execucoes = configuracao[
 ]
 
 
-algoritmos = [
-    ("Radix Sort", radix_sort),
-    ("Heap Sort", heap_sort),
-    ("Shell Sort", shell_sort)
+algoritmos_configurados = configuracao[
+    "algoritmos"
 ]
+
+
+algoritmos = []
+
+
+for algoritmo_configurado in algoritmos_configurados:
+
+    identificador = algoritmo_configurado[
+        "id"
+    ]
+
+
+    nome_algoritmo = algoritmo_configurado[
+        "nome"
+    ]
+
+
+    nome_funcao = (
+        identificador +
+        "_sort"
+    )
+
+
+    if not hasattr(
+        modulo_algoritmos,
+        nome_funcao
+    ):
+
+        raise RuntimeError(
+            "Algoritmo não disponível no módulo PyCpp: "
+            f"{nome_funcao}"
+        )
+
+
+    algoritmo = getattr(
+        modulo_algoritmos,
+        nome_funcao
+    )
+
+
+    algoritmos.append(
+        (
+            nome_algoritmo,
+            algoritmo
+        )
+    )
+
+
+if len(algoritmos) == 0:
+
+    raise RuntimeError(
+        "Nenhum algoritmo foi configurado para o experimento."
+    )
 
 
 # ============================================================

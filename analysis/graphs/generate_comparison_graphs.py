@@ -1,7 +1,9 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
+import json
 from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.ticker import MaxNLocator
 
 
 # ============================================================
@@ -24,6 +26,52 @@ diretorio_graficos = (
 )
 
 
+arquivo_config = (
+    diretorio_projeto /
+    "config" /
+    "config.json"
+)
+
+
+# ============================================================
+# Configuração do experimento
+# ============================================================
+
+with open(
+    arquivo_config,
+    "r",
+    encoding="utf-8"
+) as arquivo:
+
+    configuracao = json.load(
+        arquivo
+    )
+
+
+tamanhos = sorted(
+    configuracao[
+        "tamanhos"
+    ]
+)
+
+
+tipos_entrada = configuracao[
+    "tipos_entrada"
+]
+
+
+algoritmos_configurados = configuracao[
+    "algoritmos"
+]
+
+
+if len(algoritmos_configurados) == 0:
+
+    raise RuntimeError(
+        "Nenhum algoritmo foi configurado para o experimento."
+    )
+
+
 # ============================================================
 # Arquivos
 # ============================================================
@@ -33,14 +81,14 @@ arquivo_python = (
     "summary_python.csv"
 )
 
-arquivo_cpp = (
-    diretorio_summaries /
-    "summary_cpp.csv"
-)
-
 arquivo_pycpp = (
     diretorio_summaries /
     "summary_pycpp.csv"
+)
+
+arquivo_cpp = (
+    diretorio_summaries /
+    "summary_cpp.csv"
 )
 
 
@@ -52,35 +100,29 @@ dados_python = pd.read_csv(
     arquivo_python
 )
 
-dados_cpp = pd.read_csv(
-    arquivo_cpp
-)
-
 dados_pycpp = pd.read_csv(
     arquivo_pycpp
+)
+
+dados_cpp = pd.read_csv(
+    arquivo_cpp
 )
 
 
 # Identifica a implementação de cada arquivo.
 dados_python["implementacao"] = "Python"
-dados_cpp["implementacao"] = "Cpp"
 dados_pycpp["implementacao"] = "PyCpp"
+dados_cpp["implementacao"] = "Cpp"
 
 
 # Junta os três conjuntos de resultados.
 dados = pd.concat(
     [
         dados_python,
-        dados_cpp,
-        dados_pycpp
+        dados_pycpp,
+        dados_cpp
     ],
     ignore_index=True
-)
-
-
-# Tamanhos utilizados no experimento.
-tamanhos = sorted(
-    dados["n"].unique().tolist()
 )
 
 
@@ -103,8 +145,8 @@ diretorio_graficos.mkdir(
 
 implementacoes = [
     "Python",
-    "Cpp",
-    "PyCpp"
+    "PyCpp",
+    "Cpp"
 ]
 
 
@@ -137,6 +179,20 @@ def obter_resultados(
     )
 
 
+    if dados_filtrados.empty:
+
+        raise RuntimeError(
+            "Não foram encontrados resultados para "
+            f"{implementacao}, {nome_algoritmo}, "
+            f"{tipo_entrada}."
+        )
+
+
+    tamanhos_resultados = dados_filtrados[
+        "n"
+    ].tolist()
+
+
     medias = dados_filtrados[
         "media_ms"
     ].tolist()
@@ -147,7 +203,11 @@ def obter_resultados(
     ].tolist()
 
 
-    return medias, desvios
+    return (
+        tamanhos_resultados,
+        medias,
+        desvios
+    )
 
 
 def configurar_grafico_linhas(
@@ -281,31 +341,30 @@ def gerar_graficos(
 
     for implementacao in implementacoes:
 
-        medias, desvios = obter_resultados(
+        (
+            tamanhos_resultados,
+            medias,
+            desvios
+        ) = obter_resultados(
             nome_algoritmo,
             tipo_entrada,
             implementacao
         )
 
 
+        if tamanhos_resultados != tamanhos:
+
+            raise RuntimeError(
+                "Os tamanhos das entradas não correspondem "
+                f"à configuração para {implementacao}, "
+                f"{nome_algoritmo}, {tipo_entrada}."
+            )
+
+
         resultados[implementacao] = {
             "medias": medias,
             "desvios": desvios
         }
-
-
-    # Verifica se os três arquivos possuem todos os tamanhos.
-    for implementacao in implementacoes:
-
-        if len(
-            resultados[implementacao]["medias"]
-        ) != len(tamanhos):
-
-            raise RuntimeError(
-                "Quantidade incorreta de resultados para "
-                f"{implementacao}, {nome_algoritmo}, "
-                f"{tipo_entrada}."
-            )
 
 
     figura, eixos = plt.subplots(
@@ -369,34 +428,40 @@ def gerar_graficos(
     # Posições utilizadas pelos gráficos de barras
     # ========================================================
 
-    largura = 0.22
+    quantidade_implementacoes = len(
+        implementacoes
+    )
 
 
-    posicoes_python = []
-    posicoes_cpp = []
-    posicoes_pycpp = []
+    largura = min(
+        0.22,
+        0.8 /
+        quantidade_implementacoes
+    )
 
 
-    for i in range(len(posicoes)):
-
-        posicoes_python.append(
-            posicoes[i] - largura
-        )
-
-        posicoes_cpp.append(
-            posicoes[i]
-        )
-
-        posicoes_pycpp.append(
-            posicoes[i] + largura
-        )
+    posicoes_barras = {}
 
 
-    posicoes_barras = {
-        "Python": posicoes_python,
-        "Cpp": posicoes_cpp,
-        "PyCpp": posicoes_pycpp
-    }
+    for indice, implementacao in enumerate(
+        implementacoes
+    ):
+
+        deslocamento = (
+            indice -
+            (
+                quantidade_implementacoes -
+                1
+            ) /
+            2
+        ) * largura
+
+
+        posicoes_barras[implementacao] = [
+            posicao +
+            deslocamento
+            for posicao in posicoes
+        ]
 
 
     # ========================================================
@@ -464,7 +529,7 @@ def gerar_graficos(
 
     figura.suptitle(
         f"{nome_algoritmo} — "
-        f"Comparação Python × Cpp × PyCpp — "
+        f"Comparação Python × PyCpp × Cpp — "
         f"Entrada {nome_entrada}"
     )
 
@@ -504,21 +569,12 @@ def gerar_graficos(
 
 def main():
 
-    algoritmos = [
-        "Radix Sort",
-        "Heap Sort",
-        "Shell Sort"
-    ]
+    for algoritmo_configurado in algoritmos_configurados:
 
+        nome_algoritmo = algoritmo_configurado[
+            "nome"
+        ]
 
-    tipos_entrada = [
-        "decrescente",
-        "crescente",
-        "aleatoria"
-    ]
-
-
-    for nome_algoritmo in algoritmos:
 
         for tipo_entrada in tipos_entrada:
 
@@ -529,7 +585,7 @@ def main():
 
 
     print(
-        "Gráficos comparativos entre Python, Cpp e PyCpp "
+        "Gráficos comparativos entre Python, PyCpp e Cpp "
         "gerados com sucesso."
     )
 

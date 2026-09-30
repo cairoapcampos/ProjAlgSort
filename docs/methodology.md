@@ -19,13 +19,25 @@ Os tamanhos utilizados são:
 
 As entradas aleatórias são geradas com semente fixa, garantindo reprodutibilidade.
 
-Os tamanhos, os tipos de entrada e a semente utilizada na geração das entradas são definidos em:
+Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
 ```text
 config/config.json
 ```
 
 Os mesmos arquivos de entrada são utilizados pelas três versões do experimento.
+
+### 1.1 Algoritmos
+
+Atualmente, o projeto disponibiliza:
+
+- Radix Sort;
+- Heap Sort;
+- Shell Sort.
+
+Os algoritmos que participam de cada execução são definidos pela lista `algoritmos` de `config/config.json`. A presença de um algoritmo nessa lista indica que ele deve ser executado. Dessa forma, uma execução pode utilizar um, dois ou os três algoritmos disponíveis sem alterar os scripts de benchmark.
+
+Cada algoritmo possui um `id`, utilizado para relacionar a configuração à função correspondente, e um `nome`, utilizado nos arquivos de resultados, tabelas e gráficos.
 
 ---
 
@@ -34,7 +46,7 @@ Os mesmos arquivos de entrada são utilizados pelas três versões do experiment
 Para cada combinação de:
 
 ```text
-linguagem × algoritmo × tipo de entrada × tamanho
+implementação × algoritmo configurado × tipo de entrada × tamanho
 ```
 
 são realizadas:
@@ -54,6 +66,8 @@ O resumo de cada experimento contém:
 
 - tempo médio de execução;
 - desvio padrão amostral.
+
+As três implementações são processadas pelo mesmo script de estatísticas e pelos mesmos scripts individuais de tabelas e gráficos, variando apenas o parâmetro que identifica `python`, `cpp` ou `pycpp`. Os scripts de tabelas e gráficos também utilizam a configuração do experimento para considerar somente os algoritmos e tipos de entrada selecionados. Isso mantém o procedimento de análise uniforme entre as três versões.
 
 ---
 
@@ -116,6 +130,14 @@ conversão C++ → Python
 
 Esses custos fazem parte da medição da versão PyCpp.
 
+### 3.1 Observação sobre a medição da versão PyCpp
+
+Na versão PyCpp, os dados são fornecidos ao módulo C++ a partir de uma lista Python. Durante a chamada, o nanobind realiza a conversão dessa lista para um `std::vector<int>`, utilizado pelo algoritmo em C++, e o resultado é posteriormente convertido novamente para uma estrutura Python.
+
+Essas conversões fazem parte do tempo medido no experimento PyCpp. Portanto, essa versão não representa apenas o tempo de execução do algoritmo em C++, mas o custo da utilização de uma biblioteca C++ a partir de um programa Python, incluindo a comunicação e a conversão de dados entre as duas linguagens.
+
+Optou-se por manter esse comportamento, pois o objetivo é avaliar o uso da implementação C++ por meio de uma interface Python em uma situação próxima à utilização real da biblioteca. A conversão dos dados não é realizada no C++ puro e, por isso, pode representar um custo adicional na versão PyCpp, especialmente para entradas maiores.
+
 O benchmark em C++ utiliza `nlohmann/json` apenas para carregar `config/config.json`. A leitura da configuração ocorre antes das medições e, portanto, não faz parte do tempo cronometrado dos algoritmos.
 
 ---
@@ -128,6 +150,7 @@ Para obter comparações mais consistentes:
 - utilize os mesmos arquivos de entrada;
 - evite executar aplicações pesadas durante os benchmarks;
 - utilize as mesmas opções de compilação;
+- mantenha a mesma seleção de algoritmos;
 - mantenha a mesma quantidade de execuções;
 - execute os benchmarks em condições semelhantes.
 

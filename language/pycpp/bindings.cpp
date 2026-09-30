@@ -74,7 +74,7 @@ std::vector<int> shell_sort_pycpp(
 // Módulo Python
 // ============================================================
 
-NB_MODULE(sorting_algorithms, m)
+NB_MODULE(sorting_algorithms_binding, m)
 {
     m.doc() =
         "Algoritmos de ordenacao implementados em C++ e "

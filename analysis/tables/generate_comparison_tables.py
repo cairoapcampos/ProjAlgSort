@@ -1,13 +1,14 @@
+import json
 import warnings
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
 
 warnings.filterwarnings(
     "ignore",
     message="Unable to import Axes3D.*"
 )
-
-import pandas as pd
-import matplotlib.pyplot as plt
-from pathlib import Path
 
 
 # ============================================================
@@ -30,6 +31,52 @@ diretorio_tabelas = (
 )
 
 
+arquivo_config = (
+    diretorio_projeto /
+    "config" /
+    "config.json"
+)
+
+
+# ============================================================
+# Configuração do experimento
+# ============================================================
+
+with open(
+    arquivo_config,
+    "r",
+    encoding="utf-8"
+) as arquivo:
+
+    configuracao = json.load(
+        arquivo
+    )
+
+
+tamanhos = sorted(
+    configuracao[
+        "tamanhos"
+    ]
+)
+
+
+tipos_entrada = configuracao[
+    "tipos_entrada"
+]
+
+
+algoritmos_configurados = configuracao[
+    "algoritmos"
+]
+
+
+if len(algoritmos_configurados) == 0:
+
+    raise RuntimeError(
+        "Nenhum algoritmo foi configurado para o experimento."
+    )
+
+
 # ============================================================
 # Arquivos
 # ============================================================
@@ -39,14 +86,14 @@ arquivo_python = (
     "summary_python.csv"
 )
 
-arquivo_cpp = (
-    diretorio_summaries /
-    "summary_cpp.csv"
-)
-
 arquivo_pycpp = (
     diretorio_summaries /
     "summary_pycpp.csv"
+)
+
+arquivo_cpp = (
+    diretorio_summaries /
+    "summary_cpp.csv"
 )
 
 
@@ -58,12 +105,12 @@ dados_python = pd.read_csv(
     arquivo_python
 )
 
-dados_cpp = pd.read_csv(
-    arquivo_cpp
-)
-
 dados_pycpp = pd.read_csv(
     arquivo_pycpp
+)
+
+dados_cpp = pd.read_csv(
+    arquivo_cpp
 )
 
 
@@ -93,6 +140,14 @@ def obter_resultados(
     dados_filtrados = dados_filtrados.sort_values(
         by="n"
     )
+
+
+    if dados_filtrados.empty:
+
+        raise RuntimeError(
+            "Não foram encontrados resultados para "
+            f"{nome_algoritmo} - {tipo_entrada}."
+        )
 
 
     return dados_filtrados
@@ -141,13 +196,6 @@ def gerar_tabela(
     )
 
 
-    resultados_cpp = obter_resultados(
-        dados_cpp,
-        tipo_entrada,
-        nome_algoritmo
-    )
-
-
     resultados_pycpp = obter_resultados(
         dados_pycpp,
         tipo_entrada,
@@ -155,38 +203,47 @@ def gerar_tabela(
     )
 
 
-    tamanhos = resultados_python[
+    resultados_cpp = obter_resultados(
+        dados_cpp,
+        tipo_entrada,
+        nome_algoritmo
+    )
+
+
+    tamanhos_resultados = resultados_python[
         "n"
     ].tolist()
 
 
     if (
-        tamanhos != resultados_cpp["n"].tolist() or
-        tamanhos != resultados_pycpp["n"].tolist()
+        tamanhos_resultados != tamanhos or
+        tamanhos_resultados != resultados_pycpp["n"].tolist() or
+        tamanhos_resultados != resultados_cpp["n"].tolist()
     ):
 
         raise RuntimeError(
-            "Os tamanhos das entradas não são iguais "
-            "entre Python, Cpp e PyCpp."
+            "Os tamanhos das entradas não correspondem "
+            "à configuração ou não são iguais entre "
+            "Python, PyCpp e Cpp."
         )
 
 
     linhas = []
 
 
-    for i in range(len(tamanhos)):
+    for i in range(len(tamanhos_resultados)):
 
         linhas.append([
-            f"{tamanhos[i]}",
+            f"{tamanhos_resultados[i]}",
 
             f"{resultados_python.iloc[i]['media_ms']:.6f}",
             f"{resultados_python.iloc[i]['desvio_padrao_ms']:.6f}",
 
-            f"{resultados_cpp.iloc[i]['media_ms']:.6f}",
-            f"{resultados_cpp.iloc[i]['desvio_padrao_ms']:.6f}",
-
             f"{resultados_pycpp.iloc[i]['media_ms']:.6f}",
-            f"{resultados_pycpp.iloc[i]['desvio_padrao_ms']:.6f}"
+            f"{resultados_pycpp.iloc[i]['desvio_padrao_ms']:.6f}",
+
+            f"{resultados_cpp.iloc[i]['media_ms']:.6f}",
+            f"{resultados_cpp.iloc[i]['desvio_padrao_ms']:.6f}"
         ])
 
 
@@ -323,7 +380,7 @@ def gerar_tabela(
     eixo.text(
         0.58,
         0.86,
-        "Cpp",
+        "PyCpp",
         ha="center",
         va="center",
         transform=eixo.transAxes
@@ -333,7 +390,7 @@ def gerar_tabela(
     eixo.text(
         0.86,
         0.86,
-        "PyCpp",
+        "Cpp",
         ha="center",
         va="center",
         transform=eixo.transAxes
@@ -369,7 +426,7 @@ def gerar_tabela(
 
     eixo.set_title(
         f"{nome_algoritmo} — "
-        f"Comparação Python × Cpp × PyCpp — "
+        f"Comparação Python × PyCpp × Cpp — "
         f"Entrada {nome_entrada}",
         pad=35
     )
@@ -411,21 +468,12 @@ def gerar_tabela(
 
 def main():
 
-    algoritmos = [
-        "Radix Sort",
-        "Heap Sort",
-        "Shell Sort"
-    ]
+    for algoritmo_configurado in algoritmos_configurados:
 
+        nome_algoritmo = algoritmo_configurado[
+            "nome"
+        ]
 
-    tipos_entrada = [
-        "decrescente",
-        "crescente",
-        "aleatoria"
-    ]
-
-
-    for nome_algoritmo in algoritmos:
 
         for tipo_entrada in tipos_entrada:
 
@@ -436,7 +484,7 @@ def main():
 
 
     print(
-        "Tabelas comparativas entre Python, Cpp e PyCpp "
+        "Tabelas comparativas entre Python, PyCpp e Cpp "
         "geradas com sucesso."
     )
 

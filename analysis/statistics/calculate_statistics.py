@@ -1,5 +1,7 @@
-import pandas as pd
+import sys
 from pathlib import Path
+
+import pandas as pd
 
 
 # ============================================================
@@ -23,17 +25,52 @@ diretorio_summaries = (
 
 
 # ============================================================
+# Implementação analisada
+# ============================================================
+
+if len(sys.argv) != 2:
+
+    raise RuntimeError(
+        "Informe a implementação: "
+        "python, cpp ou pycpp."
+    )
+
+
+implementacao = sys.argv[1].lower()
+
+
+rotulos = {
+    "python": "Python",
+    "cpp": "Cpp",
+    "pycpp": "PyCpp"
+}
+
+
+if implementacao not in rotulos:
+
+    raise RuntimeError(
+        "Implementação inválida. "
+        "Use: python, cpp ou pycpp."
+    )
+
+
+rotulo = rotulos[
+    implementacao
+]
+
+
+# ============================================================
 # Arquivos
 # ============================================================
 
 arquivo_entrada = (
     diretorio_benchmarks /
-    "benchmark_results_python.csv"
+    f"benchmark_results_{implementacao}.csv"
 )
 
 arquivo_saida = (
     diretorio_summaries /
-    "summary_python.csv"
+    f"summary_{implementacao}.csv"
 )
 
 
@@ -78,7 +115,9 @@ resumo = resumo.rename(
 # Exibição dos resultados
 # ============================================================
 
-print(resumo)
+print(
+    resumo
+)
 
 
 # ============================================================
@@ -90,6 +129,7 @@ diretorio_summaries.mkdir(
     exist_ok=True
 )
 
+
 resumo.to_csv(
     arquivo_saida,
     index=False
@@ -97,7 +137,11 @@ resumo.to_csv(
 
 
 print()
-print("Análise do Python concluída.")
+
+print(
+    f"Análise do {rotulo} concluída."
+)
+
 print(
     "Resumo salvo em:",
     arquivo_saida

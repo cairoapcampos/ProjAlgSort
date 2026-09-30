@@ -104,13 +104,26 @@ Exemplo:
         100,
         1000,
         10000,
-        100000,
-        1000000
+        100000
     ],
     "tipos_entrada": [
         "crescente",
         "decrescente",
         "aleatoria"
+    ],
+    "algoritmos": [
+        {
+            "id": "radix",
+            "nome": "Radix Sort"
+        },
+        {
+            "id": "heap",
+            "nome": "Heap Sort"
+        },
+        {
+            "id": "shell",
+            "nome": "Shell Sort"
+        }
     ],
     "quantidade_execucoes": 15,
     "semente_aleatoria": 42
@@ -121,17 +134,18 @@ Os campos possuem as seguintes funções:
 
 - `tamanhos`: define os tamanhos das entradas utilizadas nos experimentos;
 - `tipos_entrada`: define os tipos de entrada que serão gerados e utilizados;
+- `algoritmos`: define quais algoritmos participam da execução;
 - `quantidade_execucoes`: define a quantidade de execuções cronometradas de cada caso;
 - `semente_aleatoria`: define a semente utilizada na geração das entradas aleatórias.
 
-O mesmo arquivo é utilizado por:
+Cada item de `algoritmos` possui:
 
-```text
-input/generate_inputs.py
-language/python/benchmark_python.py
-language/cpp/benchmark_cpp.cpp
-language/pycpp/benchmark_pycpp.py
-```
+- `id`: identificador utilizado pelos benchmarks para localizar a função correspondente;
+- `nome`: nome utilizado nos arquivos de resultados, tabelas e gráficos.
+
+A presença do algoritmo na lista indica que ele deve participar do experimento. Portanto, para executar apenas um ou dois algoritmos, basta manter somente os itens desejados em `algoritmos`.
+
+O mesmo arquivo é utilizado pela geração das entradas, pelos três benchmarks e pelos scripts de tabelas e gráficos. O script de estatísticas processa os algoritmos que efetivamente estiverem presentes nos arquivos de benchmark.
 
 Dessa forma, os principais parâmetros do experimento podem ser alterados em um único local.
 
@@ -161,7 +175,7 @@ Para cada tamanho configurado, são geradas as entradas indicadas em `tipos_entr
 
 As entradas aleatórias utilizam a semente definida em `semente_aleatoria`.
 
-As mesmas entradas devem ser reutilizadas pelas versões Python, Cpp e PyCpp.
+As mesmas entradas devem ser reutilizadas pelas versões Python, PyCpp e Cpp.
 
 ---
 
@@ -173,6 +187,8 @@ As mesmas entradas devem ser reutilizadas pelas versões Python, Cpp e PyCpp.
 python language/python/benchmark_python.py
 ```
 
+O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
+
 O arquivo gerado será:
 
 ```text
@@ -183,8 +199,10 @@ results/benchmarks/benchmark_results_python.csv
 
 ## 5.2 Calcular média e desvio padrão
 
+Os scripts de análise são compartilhados entre Python, Cpp e PyCpp. A implementação desejada é informada como argumento.
+
 ```bash
-python analysis/statistics/calculate_statistics_python.py
+python analysis/statistics/calculate_statistics.py python
 ```
 
 Será gerado:
@@ -198,7 +216,7 @@ results/summaries/summary_python.csv
 ## 5.3 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables_python.py
+python analysis/tables/generate_tables.py python
 ```
 
 As tabelas serão armazenadas em:
@@ -212,7 +230,7 @@ tables/python/
 ## 5.4 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs_python.py
+python analysis/graphs/generate_graphs.py python
 ```
 
 Os gráficos serão armazenados em:
@@ -248,6 +266,8 @@ Não é utilizado `-march=native`, mantendo maior portabilidade entre máquinas.
 ./language/cpp/benchmark_cpp
 ```
 
+O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
+
 Será gerado:
 
 ```text
@@ -259,7 +279,7 @@ results/benchmarks/benchmark_results_cpp.csv
 ## 6.3 Calcular média e desvio padrão
 
 ```bash
-python analysis/statistics/calculate_statistics_cpp.py
+python analysis/statistics/calculate_statistics.py cpp
 ```
 
 Será gerado:
@@ -273,7 +293,7 @@ results/summaries/summary_cpp.csv
 ## 6.4 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables_cpp.py
+python analysis/tables/generate_tables.py cpp
 ```
 
 As tabelas serão armazenadas em:
@@ -287,7 +307,7 @@ tables/cpp/
 ## 6.5 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs_cpp.py
+python analysis/graphs/generate_graphs.py cpp
 ```
 
 Os gráficos serão armazenados em:
@@ -318,7 +338,7 @@ language/pycpp/bindings.cpp
 O módulo Python recebe o nome:
 
 ```text
-sorting_algorithms
+sorting_algorithms_binding
 ```
 
 ---
@@ -334,7 +354,7 @@ rm -rf language/pycpp/build
 Caso exista uma biblioteca antiga:
 
 ```bash
-rm -f language/pycpp/sorting_algorithms*.so
+rm -f language/pycpp/sorting_algorithms_binding*.so
 ```
 
 ---
@@ -365,7 +385,7 @@ cmake --build language/pycpp/build -j$(nproc)
 Ao final, será gerado um módulo semelhante a:
 
 ```text
-sorting_algorithms.cpython-310-x86_64-linux-gnu.so
+sorting_algorithms_binding.cpython-310-x86_64-linux-gnu.so
 ```
 
 O nome pode variar conforme a versão do Python e a arquitetura.
@@ -373,14 +393,14 @@ O nome pode variar conforme a versão do Python e a arquitetura.
 Caso seja desejado um nome mais simples, ele pode ser renomeado para:
 
 ```text
-sorting_algorithms.so
+sorting_algorithms_binding.so
 ```
 
 Use:
 
 ```bash
-mv language/pycpp/sorting_algorithms*.so \
-   language/pycpp/sorting_algorithms.so
+mv language/pycpp/sorting_algorithms_binding*.so \
+   language/pycpp/sorting_algorithms_binding.so
 ```
 
 Esse comando deve ser executado após a compilação e depois da remoção de bibliotecas antigas, conforme indicado anteriormente.
@@ -388,16 +408,20 @@ Esse comando deve ser executado após a compilação e depois da remoção de bi
 O módulo deve ter sido definido no C++ como:
 
 ```cpp
-NB_MODULE(sorting_algorithms, m)
+NB_MODULE(sorting_algorithms_binding, m)
 ```
 
 ---
 
 ## 7.4 Executar o benchmark PyCpp
 
+Na versão PyCpp, o tempo medido inclui a chamada ao módulo C++ e as conversões de dados entre a lista Python e o `std::vector<int>` utilizado pela implementação C++.
+
 ```bash
 python language/pycpp/benchmark_pycpp.py
 ```
+
+O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
 
 Será gerado:
 
@@ -410,7 +434,7 @@ results/benchmarks/benchmark_results_pycpp.csv
 ## 7.5 Calcular média e desvio padrão
 
 ```bash
-python analysis/statistics/calculate_statistics_pycpp.py
+python analysis/statistics/calculate_statistics.py pycpp
 ```
 
 Será gerado:
@@ -424,7 +448,7 @@ results/summaries/summary_pycpp.csv
 ## 7.6 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables_pycpp.py
+python analysis/tables/generate_tables.py pycpp
 ```
 
 As tabelas serão armazenadas em:
@@ -438,7 +462,7 @@ tables/pycpp/
 ## 7.7 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs_pycpp.py
+python analysis/graphs/generate_graphs.py pycpp
 ```
 
 Os gráficos serão armazenados em:
@@ -449,14 +473,14 @@ graphs/pycpp/
 
 ---
 
-## 7.8 Gerar as tabelas comparativas entre Python, Cpp e PyCpp
+## 7.8 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
 ```text
 results/summaries/summary_python.csv
-results/summaries/summary_cpp.csv
 results/summaries/summary_pycpp.csv
+results/summaries/summary_cpp.csv
 ```
 
 execute:
@@ -469,8 +493,8 @@ O script compara diretamente as três formas de implementação:
 
 ```text
 Python
-Cpp
 PyCpp
+Cpp
 ```
 
 Para cada algoritmo e tipo de entrada, é gerada uma tabela contendo:
@@ -479,23 +503,15 @@ Para cada algoritmo e tipo de entrada, é gerada uma tabela contendo:
 - tempo médio de execução;
 - desvio padrão.
 
-São considerados:
+Os algoritmos considerados são os presentes em `algoritmos`, e os tipos de entrada são os presentes em `tipos_entrada`, ambos definidos em `config/config.json`.
+
+A quantidade de tabelas comparativas corresponde a:
 
 ```text
-Radix Sort
-Heap Sort
-Shell Sort
+quantidade de algoritmos configurados × quantidade de tipos de entrada
 ```
 
-e:
-
-```text
-crescente
-decrescente
-aleatoria
-```
-
-Assim, são geradas 9 tabelas comparativas na pasta:
+Com os três algoritmos e os três tipos de entrada da configuração apresentada neste guia, são geradas 9 tabelas comparativas na pasta:
 
 ```text
 tables/comparison/
@@ -509,18 +525,18 @@ comparison_table_heap_sort_aleatoria.png
 comparison_table_shell_sort_decrescente.png
 ```
 
-Essas tabelas permitem comparar diretamente os resultados de Python puro, C++ puro e Python utilizando a biblioteca C++ por meio do nanobind.
+Essas tabelas permitem comparar diretamente os resultados de Python puro, Python utilizando a biblioteca C++ por meio do nanobind e C++ puro.
 
 ---
 
-## 7.9 Gerar os gráficos comparativos entre Python, Cpp e PyCpp
+## 7.9 Gerar os gráficos comparativos entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
 ```text
 results/summaries/summary_python.csv
-results/summaries/summary_cpp.csv
 results/summaries/summary_pycpp.csv
+results/summaries/summary_cpp.csv
 ```
 
 execute:
@@ -533,8 +549,8 @@ O script compara diretamente as três formas de implementação:
 
 ```text
 Python
-Cpp
 PyCpp
+Cpp
 ```
 
 Para cada algoritmo e tipo de entrada, é gerada uma figura com quatro gráficos:
@@ -544,23 +560,15 @@ Para cada algoritmo e tipo de entrada, é gerada uma figura com quatro gráficos
 - gráfico de barras em escala normal;
 - gráfico de barras em escala logarítmica.
 
-São considerados:
+Os algoritmos considerados são os presentes em `algoritmos`, e os tipos de entrada são os presentes em `tipos_entrada`, ambos definidos em `config/config.json`.
+
+A quantidade de figuras comparativas corresponde a:
 
 ```text
-Radix Sort
-Heap Sort
-Shell Sort
+quantidade de algoritmos configurados × quantidade de tipos de entrada
 ```
 
-e:
-
-```text
-crescente
-decrescente
-aleatoria
-```
-
-Assim, são geradas 9 figuras comparativas na pasta:
+Com os três algoritmos e os três tipos de entrada da configuração apresentada neste guia, são geradas 9 figuras comparativas na pasta:
 
 ```text
 graphs/comparison/
@@ -574,7 +582,7 @@ comparison_implementations_heap_sort_aleatoria.png
 comparison_implementations_shell_sort_decrescente.png
 ```
 
-Esses gráficos permitem comparar diretamente o desempenho de Python puro, C++ puro e Python utilizando a biblioteca C++ por meio do nanobind.
+Esses gráficos permitem comparar diretamente o desempenho de Python puro, Python utilizando a biblioteca C++ por meio do nanobind e C++ puro.
 
 ---
 
@@ -624,3 +632,5 @@ desvio_padrao_ms
 ---
 
 Para o resumo com todos os comandos em ordem, sem as explicações, veja o [resumo de comandos](commands.md).
+
+Para orientações sobre como adicionar novos algoritmos ou uma nova linguagem/forma de implementação, veja o [guia de extensão](extending.md).

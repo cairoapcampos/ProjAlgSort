@@ -1,0 +1,640 @@
+# Guia de extensão do projeto
+
+Este documento descreve, de forma geral, como estender o ProjAlgSort com um novo algoritmo de ordenação ou com uma nova linguagem/forma de implementação.
+
+O objetivo não é apresentar a implementação de um algoritmo ou de uma linguagem específica, mas mostrar quais partes do projeto precisam permanecer integradas para que os novos testes sigam a mesma metodologia.
+
+---
+
+## 1. Princípio geral
+
+O projeto separa três responsabilidades principais:
+
+```text
+configuração do experimento
+        ↓
+execução dos benchmarks
+        ↓
+análise e comparação dos resultados
+```
+
+A configuração central fica em:
+
+```text
+config/config.json
+```
+
+Os benchmarks devem utilizar os mesmos arquivos de entrada e produzir resultados com o mesmo formato. Dessa forma, os scripts de estatísticas, tabelas e gráficos podem trabalhar sobre uma estrutura comum.
+
+### 1.1 Fluxo de execução
+
+O `play.sh` coordena a execução completa do experimento. De forma simplificada, o fluxo é:
+
+```text
+play.sh
+│
+├──→ input/generate_inputs.py
+│
+├──→ language/python/benchmark_python.py
+├──→ language/cpp/benchmark_cpp
+├──→ language/pycpp/benchmark_pycpp.py
+│
+├──→ analysis/statistics/calculate_statistics.py
+│
+├──→ analysis/tables/generate_tables.py
+├──→ analysis/graphs/generate_graphs.py
+│
+├──→ analysis/tables/generate_comparison_tables.py
+└──→ analysis/graphs/generate_comparison_graphs.py
+```
+
+Esse diagrama representa **a ordem geral de execução**, e não as dependências entre os arquivos.
+
+### 1.2 Fluxo de dados e dependências
+
+A árvore abaixo representa as principais relações entre configuração, código, entradas, benchmarks e resultados.
+
+```text
+config/config.json
+│
+├──→ input/generate_inputs.py
+│       │
+│       └──→ input/*.csv
+│               │
+│               ├──→ language/python/benchmark_python.py
+│               │       │
+│               │       └──← language/python/sorting_algorithms.py
+│               │
+│               ├──→ language/cpp/benchmark_cpp
+│               │
+│               └──→ language/pycpp/benchmark_pycpp.py
+│
+├──→ language/python/benchmark_python.py
+├──→ language/cpp/benchmark_cpp
+├──→ language/pycpp/benchmark_pycpp.py
+├──→ analysis/tables/generate_tables.py
+├──→ analysis/graphs/generate_graphs.py
+├──→ analysis/tables/generate_comparison_tables.py
+└──→ analysis/graphs/generate_comparison_graphs.py
+
+
+language/cpp/benchmark_cpp.cpp
+language/cpp/sorting_algorithms.cpp
+language/cpp/sorting_algorithms.hpp
+        │
+        └──→ compilação
+                │
+                └──→ language/cpp/benchmark_cpp
+
+
+language/pycpp/bindings.cpp
+language/pycpp/CMakeLists.txt
+language/cpp/sorting_algorithms.cpp
+language/cpp/sorting_algorithms.hpp
+        │
+        └──→ build com CMake/nanobind
+                │
+                └──→ language/pycpp/sorting_algorithms_binding.so
+                        │
+                        └──→ language/pycpp/benchmark_pycpp.py
+
+
+language/python/benchmark_python.py
+└──→ results/benchmarks/benchmark_results_python.csv
+
+language/pycpp/benchmark_pycpp.py
+└──→ results/benchmarks/benchmark_results_pycpp.csv
+
+language/cpp/benchmark_cpp
+└──→ results/benchmarks/benchmark_results_cpp.csv
+
+
+results/benchmarks/benchmark_results_python.csv
+results/benchmarks/benchmark_results_pycpp.csv
+results/benchmarks/benchmark_results_cpp.csv
+        │
+        └──→ analysis/statistics/calculate_statistics.py
+                │
+                ├──→ results/summaries/summary_python.csv
+                ├──→ results/summaries/summary_pycpp.csv
+                └──→ results/summaries/summary_cpp.csv
+
+
+results/summaries/summary_*.csv
+│
+├──→ analysis/tables/generate_tables.py
+│       └──→ tables/<implementacao>/*.png
+│
+├──→ analysis/graphs/generate_graphs.py
+│       └──→ graphs/<implementacao>/*.png
+│
+├──→ analysis/tables/generate_comparison_tables.py
+│       └──→ tables/comparison/*.png
+│
+└──→ analysis/graphs/generate_comparison_graphs.py
+        └──→ graphs/comparison/*.png
+```
+
+Na árvore:
+
+- `──→` indica fornecimento de configuração, dados ou geração de uma saída;
+- `──←` indica uma dependência de código ou módulo;
+- `config/config.json` aparece em vários ramos porque é compartilhado pelos benchmarks e pelos scripts de tabelas e gráficos;
+- `language/cpp/benchmark_cpp.cpp` representa o código-fonte do benchmark, enquanto `language/cpp/benchmark_cpp` representa o executável gerado e efetivamente executado;
+- `language/cpp/sorting_algorithms.cpp` e `sorting_algorithms.hpp` participam tanto da compilação do C++ puro quanto do build do módulo PyCpp, pois as duas formas reutilizam as mesmas implementações C++;
+- `language/pycpp/sorting_algorithms_binding.so` é gerado pelo build com CMake/nanobind e depois importado por `benchmark_pycpp.py`;
+- `analysis/statistics/calculate_statistics.py` recebe os arquivos brutos de benchmark e produz os resumos utilizados nas etapas seguintes.
+
+### 1.3 Matriz de impacto
+
+A tabela abaixo resume quais arquivos normalmente precisam ser avaliados para cada tipo de alteração.
+
+| Alteração | Arquivos principais | Normalmente não precisa alterar |
+|---|---|---|
+| Adicionar algoritmo | `config/config.json`, `language/python/sorting_algorithms.py`, `language/cpp/sorting_algorithms.hpp`, `language/cpp/sorting_algorithms.cpp`, `language/cpp/benchmark_cpp.cpp`, `language/pycpp/bindings.cpp` | scripts de estatísticas, tabelas, gráficos e geração das entradas |
+| Adicionar implementação | `language/<identificador>/`, scripts de análise que validam implementações, scripts comparativos e `play.sh` | implementações dos algoritmos das outras linguagens |
+| Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise |
+| Alterar quantidade de execuções | `config/config.json` | código dos algoritmos e geração das entradas |
+| Alterar tipos de entrada existentes | `config/config.json` | código dos algoritmos |
+| Criar um novo tipo de entrada | `config/config.json` e, quando necessário, `input/generate_inputs.py` | implementações dos algoritmos, se aceitarem o mesmo formato de entrada |
+| Alterar metodologia de medição | benchmarks afetados e `docs/methodology.md` | geração das entradas, se os dados permanecerem iguais |
+| Alterar formato dos resultados | benchmarks e scripts de análise que leem os CSVs | código dos algoritmos, se a interface deles não mudar |
+
+A matriz indica os pontos de impacto mais prováveis. Dependendo da mudança, outros arquivos de documentação ou build também podem precisar ser atualizados.
+
+---
+
+## 2. Adicionar um novo algoritmo
+
+### 2.1 Registrar o algoritmo na configuração
+
+Os algoritmos participantes são definidos na lista `algoritmos` de `config/config.json`.
+
+Cada algoritmo possui:
+
+```json
+{
+    "id": "<identificador>",
+    "nome": "<nome exibido>"
+}
+```
+
+O campo `id` é utilizado pelos benchmarks para localizar a função correspondente.
+
+O campo `nome` é utilizado nos arquivos de resultados, tabelas e gráficos.
+
+A convenção atual dos benchmarks Python e PyCpp é formar o nome da função acrescentando `_sort` ao identificador:
+
+```text
+<id> → <id>_sort
+```
+
+Portanto, o identificador escolhido deve permanecer consistente em todas as implementações.
+
+#### Convenções de nomes
+
+Recomenda-se que o campo `id`:
+
+- seja único no arquivo de configuração;
+- utilize letras minúsculas;
+- não contenha espaços;
+- utilize `_` quando for necessário separar palavras.
+
+Exemplos:
+
+```text
+radix
+heap
+shell
+merge_sort
+```
+
+O `id` é um identificador técnico utilizado para relacionar a configuração às funções disponíveis. Já o campo `nome` é o rótulo apresentado nos CSVs, tabelas e gráficos.
+
+Por isso, o mesmo algoritmo deve manter o mesmo `id` e o mesmo `nome` em todas as implementações comparadas. Também é recomendável evitar alterar o `nome` entre execuções que serão analisadas em conjunto, pois isso faria o mesmo algoritmo aparecer com rótulos diferentes nos resultados.
+
+---
+
+### 2.2 Disponibilizar o algoritmo em Python
+
+A implementação Python dos algoritmos fica em:
+
+```text
+language/python/sorting_algorithms.py
+```
+
+Um novo algoritmo deve seguir a mesma interface esperada por `benchmark_python.py`.
+
+Como o benchmark localiza dinamicamente a função a partir do `id` definido no JSON, não é necessário criar uma nova lista fixa de algoritmos no benchmark.
+
+---
+
+### 2.3 Disponibilizar o algoritmo em C++
+
+As implementações C++ ficam em:
+
+```text
+language/cpp/sorting_algorithms.hpp
+language/cpp/sorting_algorithms.cpp
+```
+
+Além de declarar e implementar o novo algoritmo, seu `id` deve ser relacionado à função correspondente na lista de algoritmos disponíveis de:
+
+```text
+language/cpp/benchmark_cpp.cpp
+```
+
+Essa relação permite que o benchmark C++ selecione somente os algoritmos presentes em `config/config.json`.
+
+---
+
+### 2.4 Disponibilizar o algoritmo no módulo PyCpp
+
+O PyCpp utiliza as implementações C++ e as expõe ao Python por meio de:
+
+```text
+language/pycpp/bindings.cpp
+```
+
+O novo algoritmo deve ser disponibilizado pelo módulo nanobind com um nome compatível com a convenção usada pelo benchmark:
+
+```text
+<id>_sort
+```
+
+Se a implementação permanecer nos mesmos arquivos C++ já compilados pelo módulo, a estrutura geral do `CMakeLists.txt` pode continuar a mesma. Caso sejam criados novos arquivos-fonte, eles também deverão ser incluídos no processo de compilação.
+
+---
+
+### 2.5 Manter o algoritmo disponível nas implementações comparadas
+
+O `config.json` é compartilhado pelos benchmarks Python, Cpp e PyCpp.
+
+Por isso, um algoritmo incluído na lista `algoritmos` deve estar disponível em todas as implementações que serão executadas na comparação.
+
+Caso o identificador configurado não esteja disponível em uma das implementações, o benchmark correspondente deve interromper a execução em vez de produzir uma comparação incompleta.
+
+---
+
+### 2.6 Análise dos resultados
+
+Mantendo o mesmo `nome` do algoritmo nos arquivos CSV, o script:
+
+```text
+analysis/statistics/calculate_statistics.py
+```
+
+processa automaticamente os registros encontrados.
+
+Os scripts:
+
+```text
+analysis/tables/generate_tables.py
+analysis/graphs/generate_graphs.py
+analysis/tables/generate_comparison_tables.py
+analysis/graphs/generate_comparison_graphs.py
+```
+
+utilizam os algoritmos definidos em `config/config.json`.
+
+Assim, adicionar um novo algoritmo não exige criar novos scripts de análise.
+
+
+### 2.7 O que normalmente não precisa ser alterado
+
+Ao adicionar apenas um novo algoritmo, normalmente não é necessário alterar:
+
+```text
+analysis/statistics/calculate_statistics.py
+analysis/tables/generate_tables.py
+analysis/graphs/generate_graphs.py
+analysis/tables/generate_comparison_tables.py
+analysis/graphs/generate_comparison_graphs.py
+```
+
+O script de estatísticas processa os algoritmos presentes nos arquivos CSV, enquanto os scripts de tabelas e gráficos utilizam a lista `algoritmos` definida em `config/config.json`.
+
+Também não é necessário alterar `input/generate_inputs.py` apenas por causa da inclusão de um novo algoritmo, pois os mesmos arquivos de entrada são reutilizados por todos eles.
+
+Esses arquivos só precisam ser modificados se a extensão alterar o formato dos dados, a organização das implementações, os tipos de entrada ou a própria metodologia de análise.
+
+---
+
+## 3. Adicionar uma nova linguagem ou forma de implementação
+
+No projeto atual, Python, Cpp e PyCpp são tratados como implementações diferentes do mesmo experimento.
+
+Uma nova linguagem ou uma nova forma de implementação deve seguir o mesmo princípio.
+
+### 3.1 Criar uma pasta própria
+
+A nova implementação deve possuir uma pasta em:
+
+```text
+language/<identificador>/
+```
+
+Essa pasta pode conter os arquivos-fonte, arquivos de build e o benchmark necessários para a tecnologia utilizada.
+
+A organização interna pode variar de acordo com a linguagem, desde que o benchmark siga o mesmo contrato experimental.
+
+---
+
+### 3.2 Ler a configuração do experimento
+
+O novo benchmark deve utilizar:
+
+```text
+config/config.json
+```
+
+para obter os parâmetros compartilhados do experimento:
+
+- tamanhos das entradas;
+- tipos de entrada;
+- algoritmos selecionados;
+- quantidade de execuções.
+
+A geração das entradas permanece centralizada em:
+
+```text
+input/generate_inputs.py
+```
+
+Portanto, a nova implementação deve reutilizar os mesmos arquivos CSV já utilizados pelas demais versões.
+
+---
+
+### 3.3 Manter a mesma metodologia
+
+Para que os resultados possam ser comparados, o novo benchmark deve preservar os mesmos princípios utilizados pelas implementações existentes:
+
+- uma execução de aquecimento não contabilizada;
+- quantidade de execuções cronometradas definida no `config.json`;
+- cópia ou preparação da entrada fora da região cronometrada;
+- validação do resultado fora da região cronometrada;
+- medição em milissegundos;
+- mesmos arquivos de entrada;
+- mesma seleção de algoritmos.
+
+A API de medição pode variar conforme a linguagem, mas deve utilizar uma fonte de tempo apropriada para benchmarks e medir somente a região definida pela metodologia.
+
+Caso uma nova forma de implementação possua custos próprios de integração, como conversões ou chamadas entre linguagens, deve ser documentado claramente se esses custos fazem ou não parte da medição.
+
+---
+
+### 3.4 Produzir o mesmo formato de benchmark
+
+O arquivo de resultados deve seguir o padrão:
+
+```text
+results/benchmarks/benchmark_results_<identificador>.csv
+```
+
+e utilizar as colunas:
+
+```text
+algoritmo,entrada,n,execucao,tempo_ms
+```
+
+Cada linha representa uma execução cronometrada.
+
+Manter esse formato é importante porque ele permite reutilizar a etapa de análise estatística.
+
+---
+
+### 3.5 Integrar o cálculo das estatísticas
+
+O script:
+
+```text
+analysis/statistics/calculate_statistics.py
+```
+
+recebe atualmente o identificador da implementação como argumento.
+
+Para reconhecer uma nova implementação, é necessário acrescentar seu identificador e seu rótulo à configuração de implementações aceita pelo script.
+
+O resumo seguirá o padrão:
+
+```text
+results/summaries/summary_<identificador>.csv
+```
+
+com as colunas:
+
+```text
+algoritmo,entrada,n,media_ms,desvio_padrao_ms
+```
+
+---
+
+### 3.6 Integrar tabelas e gráficos individuais
+
+Os scripts:
+
+```text
+analysis/tables/generate_tables.py
+analysis/graphs/generate_graphs.py
+```
+
+também validam os identificadores das implementações.
+
+Para utilizar a nova implementação, seu identificador e rótulo devem ser adicionados à lista aceita por esses scripts.
+
+Os arquivos poderão então ser organizados em:
+
+```text
+tables/<identificador>/
+graphs/<identificador>/
+```
+
+---
+
+### 3.7 Integrar as comparações entre implementações
+
+Os scripts comparativos atuais foram construídos para:
+
+```text
+Python
+PyCpp
+Cpp
+```
+
+Se a nova implementação também fizer parte das comparações, será necessário incluí-la em:
+
+```text
+analysis/tables/generate_comparison_tables.py
+analysis/graphs/generate_comparison_graphs.py
+```
+
+Isso inclui a leitura do novo arquivo de resumo e sua inclusão na lista de implementações comparadas.
+
+Ao ampliar essa parte do projeto, é importante preservar a correspondência entre:
+
+```text
+algoritmo
+tipo de entrada
+tamanho
+```
+
+antes de comparar os tempos.
+
+---
+
+### 3.8 Integrar a execução completa
+
+Se a nova implementação fizer parte da execução automatizada, acrescente uma etapa correspondente em:
+
+```text
+play.sh
+```
+
+Essa etapa deve conter, conforme necessário:
+
+```text
+compilação ou preparação
+        ↓
+benchmark
+        ↓
+cálculo das estatísticas
+        ↓
+tabelas
+        ↓
+gráficos
+```
+
+Linguagens que exigem compilação também devem utilizar opções de build documentadas e consistentes com a finalidade do experimento.
+
+---
+
+## 4. Dependências e documentação
+
+Ao adicionar uma nova linguagem ou tecnologia, atualize quando necessário:
+
+```text
+requirements.txt
+README.md
+docs/guide.md
+docs/commands.md
+docs/methodology.md
+```
+
+Dependências do sistema operacional não devem ser adicionadas ao `requirements.txt`, que é destinado às dependências Python.
+
+Também registre as versões relevantes de compiladores, runtimes, bibliotecas ou ferramentas utilizadas nos experimentos.
+
+---
+
+## 5. Contratos que devem ser preservados
+
+Independentemente da linguagem ou algoritmo adicionado, a extensão deve preservar:
+
+### Configuração
+
+```text
+config/config.json
+```
+
+como ponto central dos parâmetros do experimento.
+
+### Entradas
+
+As mesmas entradas devem ser reutilizadas por todas as implementações comparadas.
+
+### Benchmark
+
+O arquivo bruto deve seguir:
+
+```text
+algoritmo,entrada,n,execucao,tempo_ms
+```
+
+### Resumo estatístico
+
+O arquivo de resumo deve seguir:
+
+```text
+algoritmo,entrada,n,media_ms,desvio_padrao_ms
+```
+
+### Identificação dos algoritmos
+
+O mesmo algoritmo deve utilizar o mesmo `nome` em todas as implementações.
+
+### Metodologia
+
+A região cronometrada, o aquecimento, a quantidade de execuções e as validações devem permanecer equivalentes entre as implementações.
+
+---
+
+## 6. Checklist para adicionar um algoritmo
+
+```text
+[ ] adicionar id e nome em config/config.json
+[ ] implementar o algoritmo em Python
+[ ] implementar/declarar o algoritmo em C++
+[ ] registrar o id no benchmark C++
+[ ] expor o algoritmo no bindings.cpp
+[ ] verificar o build PyCpp
+[ ] executar os três benchmarks
+[ ] confirmar os arquivos CSV
+[ ] confirmar que somente os algoritmos configurados aparecem nos resultados
+[ ] remover ou separar resultados antigos, quando necessário
+[ ] gerar estatísticas, tabelas e gráficos
+```
+
+---
+
+## 7. Checklist para adicionar uma implementação
+
+```text
+[ ] criar language/<identificador>/
+[ ] criar o benchmark da nova implementação
+[ ] reutilizar config/config.json
+[ ] reutilizar os mesmos arquivos de entrada
+[ ] manter a metodologia de medição
+[ ] gerar benchmark_results_<identificador>.csv
+[ ] registrar a implementação em calculate_statistics.py
+[ ] registrar a implementação em generate_tables.py
+[ ] registrar a implementação em generate_graphs.py
+[ ] integrar os scripts comparativos, se necessário
+[ ] integrar play.sh, se necessário
+[ ] confirmar que a nova implementação aparece nos CSVs, tabelas e gráficos esperados
+[ ] remover ou separar resultados antigos, quando necessário
+[ ] atualizar dependências e documentação
+```
+
+---
+
+## 8. Teste recomendado após uma extensão
+
+### 8.1 Resultados de execuções anteriores
+
+Ao alterar a seleção de algoritmos ou tipos de entrada, é recomendável verificar as pastas de saída antes de considerar uma nova execução como resultado final.
+
+Os arquivos CSV de benchmark e resumo são recriados para cada implementação, mas imagens de tabelas ou gráficos geradas em execuções anteriores podem permanecer nas pastas caso deixem de fazer parte da configuração atual.
+
+Por isso, antes de uma execução oficial, remova ou separe resultados antigos que possam ser confundidos com os resultados da configuração atual.
+
+### 8.2 Teste reduzido
+
+Antes de executar o experimento completo, é recomendável utilizar uma configuração reduzida, por exemplo:
+
+```text
+1 algoritmo
+1 tipo de entrada
+1 ou 2 tamanhos pequenos
+```
+
+Depois de confirmar que:
+
+- o benchmark executa;
+- a ordenação é validada;
+- o CSV possui o formato esperado;
+- as estatísticas são calculadas;
+- as tabelas e os gráficos são gerados;
+
+a configuração completa pode ser restaurada.
+
+Esse procedimento facilita a identificação de problemas de integração sem alterar a metodologia do experimento final.

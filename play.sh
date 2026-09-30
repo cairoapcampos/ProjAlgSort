@@ -66,7 +66,29 @@ echo "Ambiente virtual ativado."
 echo
 echo "Verificando dependências Python..."
 
-python -m pip install -r requirements.txt
+python -m pip install \
+    --quiet \
+    --disable-pip-version-check \
+    -r requirements.txt
+
+echo
+echo "Dependências Python já instaladas:"
+echo
+
+python - <<'PY'
+from importlib.metadata import version
+
+pacotes = [
+    "pandas",
+    "matplotlib",
+    "nanobind"
+]
+
+for pacote in pacotes:
+    print(
+        f"{pacote}: {version(pacote)}"
+    )
+PY
 
 
 # ============================================================
@@ -89,6 +111,8 @@ echo
 # Python
 # ============================================================
 
+IMPLEMENTACAO="python"
+
 echo
 echo "============================================"
 echo "Executando experimento em Python"
@@ -107,22 +131,24 @@ echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics_python.py
+python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera as tabelas da implementação Python.
-python analysis/tables/generate_tables_python.py
+python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera os gráficos da implementação Python.
-python analysis/graphs/generate_graphs_python.py
+python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
 
 
 # ============================================================
 # C++
 # ============================================================
+
+IMPLEMENTACAO="cpp"
 
 echo
 echo "============================================"
@@ -148,22 +174,24 @@ echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics_cpp.py
+python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera as tabelas da implementação C++.
-python analysis/tables/generate_tables_cpp.py
+python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera os gráficos da implementação C++.
-python analysis/graphs/generate_graphs_cpp.py
+python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
 
 
 # ============================================================
 # PyCpp
 # ============================================================
+
+IMPLEMENTACAO="pycpp"
 
 echo
 echo "============================================"
@@ -174,7 +202,7 @@ echo "============================================"
 rm -rf language/pycpp/build
 
 # Remove um módulo compilado anteriormente, caso exista.
-rm -f language/pycpp/sorting_algorithms*.so
+rm -f language/pycpp/sorting_algorithms_binding*.so
 
 echo
 echo "Configurando o CMake"
@@ -198,8 +226,8 @@ echo
 cmake --build language/pycpp/build -j"$(nproc)"
 
 # Simplifica o nome do módulo gerado pelo Python.
-mv language/pycpp/sorting_algorithms*.so \
-   language/pycpp/sorting_algorithms.so
+mv language/pycpp/sorting_algorithms_binding*.so \
+   language/pycpp/sorting_algorithms_binding.so
 
 echo
 echo "Iniciando benchmark"
@@ -214,21 +242,21 @@ echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics_pycpp.py
+python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera as tabelas da implementação PyCpp.
-python analysis/tables/generate_tables_pycpp.py
+python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
 
 echo
 
 # Gera os gráficos da implementação PyCpp.
-python analysis/graphs/generate_graphs_pycpp.py
+python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
 
 
 # ============================================================
-# Comparação entre Python, Cpp e PyCpp
+# Comparação entre Python, PyCpp e Cpp
 # ============================================================
 
 echo

@@ -10,6 +10,20 @@
         "decrescente",
         "aleatoria"
     ],
+    "algoritmos": [
+        {
+            "id": "radix",
+            "nome": "Radix Sort"
+        },
+        {
+            "id": "heap",
+            "nome": "Heap Sort"
+        },
+        {
+            "id": "shell",
+            "nome": "Shell Sort"
+        }
+    ],
     "quantidade_execucoes": 15,
     "semente_aleatoria": 42
 }

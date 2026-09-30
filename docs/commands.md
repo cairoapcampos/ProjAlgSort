@@ -8,6 +8,8 @@ Obs: Ordem recomendada para executar todo o experimento. Para o passo a passo ex
 config/config.json
 ```
 
+A seleção dos algoritmos executados também é feita nesse arquivo. Os comandos abaixo permanecem os mesmos independentemente de serem selecionados um, dois ou os três algoritmos disponíveis.
+
 ## Acessar ambiente virtual Python
 
 Caso o ambiente virtual `.venv` ainda não tenha sido criado em uma execução anterior, execute:
@@ -46,15 +48,15 @@ python language/python/benchmark_python.py
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics_python.py
+python analysis/statistics/calculate_statistics.py python
 ```
 
 ```bash
-python analysis/tables/generate_tables_python.py
+python analysis/tables/generate_tables.py python
 ```
 
 ```bash
-python analysis/graphs/generate_graphs_python.py
+python analysis/graphs/generate_graphs.py python
 ```
 
 
@@ -73,15 +75,15 @@ g++ -std=c++17 -O3 \
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics_cpp.py
+python analysis/statistics/calculate_statistics.py cpp
 ```
 
 ```bash
-python analysis/tables/generate_tables_cpp.py
+python analysis/tables/generate_tables.py cpp
 ```
 
 ```bash
-python analysis/graphs/generate_graphs_cpp.py
+python analysis/graphs/generate_graphs.py cpp
 ```
 
 
@@ -93,7 +95,7 @@ rm -rf language/pycpp/build
 ```
 
 ```bash
-rm -f language/pycpp/sorting_algorithms*.so
+rm -f language/pycpp/sorting_algorithms_binding*.so
 ```
 
 ```bash
@@ -110,8 +112,8 @@ cmake --build language/pycpp/build -j$(nproc)
 ```
 
 ```bash
-mv language/pycpp/sorting_algorithms*.so \
-   language/pycpp/sorting_algorithms.so
+mv language/pycpp/sorting_algorithms_binding*.so \
+   language/pycpp/sorting_algorithms_binding.so
 ```
 
 ```bash
@@ -119,19 +121,19 @@ python language/pycpp/benchmark_pycpp.py
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics_pycpp.py
+python analysis/statistics/calculate_statistics.py pycpp
 ```
 
 ```bash
-python analysis/tables/generate_tables_pycpp.py
+python analysis/tables/generate_tables.py pycpp
 ```
 
 ```bash
-python analysis/graphs/generate_graphs_pycpp.py
+python analysis/graphs/generate_graphs.py pycpp
 ```
 
 
-## Comparação entre Python, Cpp e PyCpp
+## Comparação entre Python, PyCpp e Cpp
 
 
 ```bash
@@ -149,3 +151,5 @@ deactivate
 ```
 
 Obs: Os comandos deste resumo podem ser executados pelo script `play.sh`. Veja a seção ["Como executar"](../README.md#3-como-executar) no README principal do projeto.
+
+Para orientações sobre como adicionar novos algoritmos ou uma nova linguagem/forma de implementação, veja o [guia de extensão](extending.md).

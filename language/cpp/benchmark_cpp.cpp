@@ -30,21 +30,34 @@ struct Algoritmo {
 };
 
 
+struct AlgoritmoDisponivel {
+    std::string id;
+    FuncaoOrdenacao funcao;
+};
+
+
+struct AlgoritmoConfigurado {
+    std::string id;
+    std::string nome;
+};
+
+
 struct Configuracao {
     std::vector<int> tamanhos;
     std::vector<std::string> tipos_entrada;
+    std::vector<AlgoritmoConfigurado> algoritmos;
     int quantidade_execucoes;
 };
 
 
 // ============================================================
-// Configuração dos algoritmos
+// Algoritmos disponíveis
 // ============================================================
 
-const std::vector<Algoritmo> algoritmos = {
-    {"Radix Sort", radix_sort},
-    {"Heap Sort", heap_sort},
-    {"Shell Sort", shell_sort}
+const std::vector<AlgoritmoDisponivel> algoritmos_disponiveis = {
+    {"radix", radix_sort},
+    {"heap", heap_sort},
+    {"shell", shell_sort}
 };
 
 
@@ -87,12 +100,101 @@ Configuracao carregar_configuracao(
             .get<std::vector<std::string>>();
 
 
+    for (
+        const nlohmann::json& algoritmo :
+        dados["algoritmos"]
+    ) {
+        AlgoritmoConfigurado algoritmo_configurado;
+
+
+        algoritmo_configurado.id =
+            algoritmo["id"]
+                .get<std::string>();
+
+
+        algoritmo_configurado.nome =
+            algoritmo["nome"]
+                .get<std::string>();
+
+
+        configuracao.algoritmos.push_back(
+            algoritmo_configurado
+        );
+    }
+
+
     configuracao.quantidade_execucoes =
         dados["quantidade_execucoes"]
             .get<int>();
 
 
     return configuracao;
+}
+
+
+// ============================================================
+// Seleção dos algoritmos
+// ============================================================
+
+std::vector<Algoritmo> selecionar_algoritmos(
+    const Configuracao& configuracao
+) {
+    std::vector<Algoritmo> algoritmos;
+
+
+    for (
+        const AlgoritmoConfigurado& algoritmo_configurado :
+        configuracao.algoritmos
+    ) {
+        bool encontrado =
+            false;
+
+
+        for (
+            const AlgoritmoDisponivel& algoritmo_disponivel :
+            algoritmos_disponiveis
+        ) {
+            if (
+                algoritmo_configurado.id ==
+                algoritmo_disponivel.id
+            ) {
+                algoritmos.push_back(
+                    {
+                        algoritmo_configurado.nome,
+                        algoritmo_disponivel.funcao
+                    }
+                );
+
+
+                encontrado =
+                    true;
+
+
+                break;
+            }
+        }
+
+
+        if (!encontrado) {
+
+            throw std::runtime_error(
+                "Algoritmo nao disponivel no modulo C++: " +
+                algoritmo_configurado.id +
+                "_sort"
+            );
+        }
+    }
+
+
+    if (algoritmos.empty()) {
+
+        throw std::runtime_error(
+            "Nenhum algoritmo foi configurado para o experimento."
+        );
+    }
+
+
+    return algoritmos;
 }
 
 
@@ -309,6 +411,12 @@ int main(
         Configuracao configuracao =
             carregar_configuracao(
                 arquivo_config
+            );
+
+
+        std::vector<Algoritmo> algoritmos =
+            selecionar_algoritmos(
+                configuracao
             );
 
 

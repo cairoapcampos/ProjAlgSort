@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.15)
 
 
 # Define o nome do projeto e informa que será usado C++.
-project(sorting_algorithms LANGUAGES CXX)
+project(sorting_algorithms_binding LANGUAGES CXX)
 
 
 # Localiza a instalação do Python e os arquivos necessários
@@ -25,13 +25,13 @@ find_package(
 )
 
 
-# Cria o módulo Python "sorting_algorithms".
+# Cria o módulo Python "sorting_algorithms_binding".
 #
 # bindings.cpp contém a interface nanobind.
 # ../cpp/sorting_algorithms.cpp contém as mesmas implementações
 # utilizadas no benchmark C++ puro.
 nanobind_add_module(
-    sorting_algorithms
+    sorting_algorithms_binding
     NOMINSIZE
     bindings.cpp
     ../cpp/sorting_algorithms.cpp
@@ -40,7 +40,7 @@ nanobind_add_module(
 
 # Permite que bindings.cpp encontre algoritmos.hpp.
 target_include_directories(
-    sorting_algorithms
+    sorting_algorithms_binding
     PRIVATE
     ../cpp
 )
@@ -48,7 +48,7 @@ target_include_directories(
 
 # Define o padrão da linguagem C++.
 set_target_properties(
-    sorting_algorithms
+    sorting_algorithms_binding
     PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES
@@ -57,7 +57,7 @@ set_target_properties(
 
 # Salva a biblioteca compilada diretamente nesta pasta.
 set_target_properties(
-    sorting_algorithms
+    sorting_algorithms_binding
     PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY
         "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -68,7 +68,7 @@ set_target_properties(
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 
     target_compile_options(
-        sorting_algorithms
+        sorting_algorithms_binding
         PRIVATE
         -O3
     )
