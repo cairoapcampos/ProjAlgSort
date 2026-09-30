@@ -6,7 +6,7 @@ O objetivo não é apresentar a implementação de um algoritmo ou de uma lingua
 
 ---
 
-## 1. Princípio geral
+## 1. Visão geral da arquitetura
 
 O projeto separa três responsabilidades principais:
 
