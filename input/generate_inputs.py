@@ -78,6 +78,58 @@ def salvar_entrada(nome_arquivo, A):
             ])
 
 
+
+
+# ============================================================
+# Entrada bit-reversal
+# ============================================================
+
+def eh_potencia_de_2(n):
+
+    return (
+        n > 0
+        and (n & (n - 1)) == 0
+    )
+
+
+def gerar_bit_reversal(n):
+
+    if not eh_potencia_de_2(n):
+
+        raise ValueError(
+            "A entrada bit_reversal exige "
+            "tamanho que seja potência de 2."
+        )
+
+    quantidade_bits = (
+        n.bit_length() - 1
+    )
+
+    A = []
+
+    for i in range(n):
+
+        binario = format(
+            i,
+            f"0{quantidade_bits}b"
+        )
+
+        binario_invertido = (
+            binario[::-1]
+        )
+
+        indice_invertido = int(
+            binario_invertido,
+            2
+        )
+
+        A.append(
+            indice_invertido + 1
+        )
+
+    return A
+
+
 # ============================================================
 # Geração das entradas
 # ============================================================
@@ -138,6 +190,24 @@ for n in tamanhos:
             f"aleatoria_{n}.csv",
             A
         )
+
+
+
+    # ========================================================
+    # Entrada bit-reversal
+    # ========================================================
+
+    if "bit_reversal" in tipos_entrada:
+
+        A = gerar_bit_reversal(
+            n
+        )
+
+        salvar_entrada(
+            f"bit_reversal_{n}.csv",
+            A
+        )
+
 
 
 print(

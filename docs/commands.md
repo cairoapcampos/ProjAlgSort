@@ -10,6 +10,8 @@ config/config.json
 
 A seleção dos algoritmos executados também é feita nesse arquivo. Os comandos abaixo permanecem os mesmos independentemente de serem selecionados um, dois ou os três algoritmos disponíveis.
 
+Configuração atual: tamanhos `1024`, `4096`, `16384` e `32768`; entradas `crescente`, `decrescente`, `aleatoria` e `bit_reversal`.
+
 ## Acessar ambiente virtual Python
 
 Caso o ambiente virtual `.venv` ainda não tenha sido criado em uma execução anterior, execute:

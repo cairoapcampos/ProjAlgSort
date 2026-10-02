@@ -129,10 +129,10 @@ results/summaries/summary_*.csv
 │       └──→ graphs/<implementacao>/*.png
 │
 ├──→ analysis/tables/generate_comparison_tables.py
-│       └──→ tables/comparison/*.png
+│       └──→ tables/comparison/<algoritmo>/*.png
 │
 └──→ analysis/graphs/generate_comparison_graphs.py
-        └──→ graphs/comparison/*.png
+        └──→ graphs/comparison/<algoritmo>/*.png
 ```
 
 Na árvore:
@@ -153,7 +153,7 @@ A tabela abaixo resume quais arquivos normalmente precisam ser avaliados para ca
 |---|---|---|
 | Adicionar algoritmo | `config/config.json`, `language/python/sorting_algorithms.py`, `language/cpp/sorting_algorithms.hpp`, `language/cpp/sorting_algorithms.cpp`, `language/cpp/benchmark_cpp.cpp`, `language/pycpp/bindings.cpp` | scripts de estatísticas, tabelas, gráficos e geração das entradas |
 | Adicionar implementação | `language/<identificador>/`, scripts de análise que validam implementações, scripts comparativos e `play.sh` | implementações dos algoritmos das outras linguagens |
-| Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise |
+| Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise; se `bit_reversal` estiver ativo, os tamanhos devem permanecer potências de 2 |
 | Alterar quantidade de execuções | `config/config.json` | código dos algoritmos e geração das entradas |
 | Alterar tipos de entrada existentes | `config/config.json` | código dos algoritmos |
 | Criar um novo tipo de entrada | `config/config.json` e, quando necessário, `input/generate_inputs.py` | implementações dos algoritmos, se aceitarem o mesmo formato de entrada |
@@ -297,7 +297,7 @@ analysis/graphs/generate_comparison_graphs.py
 
 utilizam os algoritmos definidos em `config/config.json`.
 
-Assim, adicionar um novo algoritmo não exige criar novos scripts de análise.
+Assim, adicionar um novo algoritmo não exige criar novos scripts de análise. Os scripts comparativos também criam automaticamente as subpastas correspondentes ao algoritmo em `tables/comparison/` e `graphs/comparison/`.
 
 
 ### 2.7 O que normalmente não precisa ser alterado
@@ -353,7 +353,8 @@ para obter os parâmetros compartilhados do experimento:
 - tamanhos das entradas;
 - tipos de entrada;
 - algoritmos selecionados;
-- quantidade de execuções.
+- quantidade de execuções;
+- semente utilizada na geração das entradas aleatórias.
 
 A geração das entradas permanece centralizada em:
 
@@ -449,6 +450,8 @@ tables/<identificador>/
 graphs/<identificador>/
 ```
 
+Na organização atual dos gráficos, `generate_graphs.py` produz duas figuras por implementação: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos e compara, em cada subgráfico, os algoritmos selecionados.
+
 ---
 
 ### 3.7 Integrar as comparações entre implementações
@@ -469,6 +472,24 @@ analysis/graphs/generate_comparison_graphs.py
 ```
 
 Isso inclui a leitura do novo arquivo de resumo e sua inclusão na lista de implementações comparadas.
+
+Na organização atual, os resultados comparativos são separados por algoritmo.
+
+O script `generate_comparison_tables.py` cria uma subpasta para cada algoritmo em:
+
+```text
+tables/comparison/<algoritmo>/
+```
+
+Nessa subpasta são armazenadas as tabelas correspondentes aos diferentes tipos de entrada.
+
+Da mesma forma, `generate_comparison_graphs.py` cria uma subpasta para cada algoritmo em:
+
+```text
+graphs/comparison/<algoritmo>/
+```
+
+Para cada algoritmo configurado são produzidas duas figuras: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada em subgráficos e compara Python, PyCpp e Cpp em cada um deles.
 
 Ao ampliar essa parte do projeto, é importante preservar a correspondência entre:
 
@@ -626,6 +647,8 @@ Antes de executar o experimento completo, é recomendável utilizar uma configur
 1 tipo de entrada
 1 ou 2 tamanhos pequenos
 ```
+
+Se `bit_reversal` estiver entre os tipos de entrada do teste reduzido, utilize tamanhos que sejam potências de 2.
 
 Depois de confirmar que:
 

@@ -44,6 +44,17 @@ graphs/*
 !graphs/*/
 graphs/*/*
 !graphs/*/.gitkeep
+graphs/comparison/**
+!graphs/comparison/
+!graphs/comparison/*/
+!graphs/comparison/.gitkeep
+!graphs/comparison/*/.gitkeep
+
+tables/comparison/**
+!tables/comparison/
+!tables/comparison/*/
+!tables/comparison/.gitkeep
+!tables/comparison/*/.gitkeep
 
 # Only the input generator script is versioned, not the generated CSVs.
 input/*

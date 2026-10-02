@@ -2,22 +2,25 @@
 
 ## 1. Tipos e tamanhos das entradas
 
-São utilizados três tipos de entrada:
+São utilizados quatro tipos de entrada:
 
 - crescente;
 - decrescente;
-- aleatória.
+- aleatória;
+- bit-reversal.
 
 Os tamanhos utilizados são:
 
 ```text
-100
-1.000
-10.000
-100.000
+1.024
+4.096
+16.384
+32.768
 ```
 
-As entradas aleatórias são geradas com semente fixa, garantindo reprodutibilidade.
+As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada com a semente fixa `42`, garantindo reprodutibilidade.
+
+Na entrada bit-reversal, a ordem é obtida pela inversão dos bits dos índices. A implementação utilizada exige que o tamanho da entrada seja uma potência de 2. Por esse motivo, os quatro tamanhos atuais foram escolhidos como potências de 2.
 
 Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
@@ -66,6 +69,10 @@ O resumo de cada experimento contém:
 
 - tempo médio de execução;
 - desvio padrão amostral.
+
+As tabelas utilizam essas duas estatísticas. Nos gráficos atuais, são representados apenas os tempos médios; o desvio padrão não é exibido nas curvas.
+
+Para cada implementação são geradas duas figuras de comparação entre algoritmos: uma em escala normal e outra em escala logarítmica. Cada figura contém um subgráfico para cada tipo de entrada. Para a comparação entre implementações, são geradas duas figuras por algoritmo, também em escala normal e logarítmica, com um subgráfico para cada tipo de entrada.
 
 As três implementações são processadas pelo mesmo script de estatísticas e pelos mesmos scripts individuais de tabelas e gráficos, variando apenas o parâmetro que identifica `python`, `cpp` ou `pycpp`. Os scripts de tabelas e gráficos também utilizam a configuração do experimento para considerar somente os algoritmos e tipos de entrada selecionados. Isso mantém o procedimento de análise uniforme entre as três versões.
 

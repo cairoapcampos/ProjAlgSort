@@ -166,6 +166,9 @@ def formatar_nome_entrada(
     if tipo_entrada == "aleatoria":
         return "Aleatória"
 
+    if tipo_entrada == "bit_reversal":
+        return "Bit-reversal"
+
     return tipo_entrada
 
 
@@ -440,8 +443,20 @@ def gerar_tabela(
     )
 
 
-    caminho = (
+    diretorio_algoritmo = (
         diretorio_tabelas /
+        nome_algoritmo_arquivo
+    )
+
+
+    diretorio_algoritmo.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+
+    caminho = (
+        diretorio_algoritmo /
         (
             "comparison_table_"
             f"{nome_algoritmo_arquivo}_"

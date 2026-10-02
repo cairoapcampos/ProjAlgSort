@@ -101,15 +101,16 @@ Exemplo:
 ```json
 {
     "tamanhos": [
-        100,
-        1000,
-        10000,
-        100000
+        1024,
+        4096,
+        16384,
+        32768
     ],
     "tipos_entrada": [
         "crescente",
         "decrescente",
-        "aleatoria"
+        "aleatoria",
+        "bit_reversal"
     ],
     "algoritmos": [
         {
@@ -149,6 +150,8 @@ O mesmo arquivo é utilizado pela geração das entradas, pelos três benchmarks
 
 Dessa forma, os principais parâmetros do experimento podem ser alterados em um único local.
 
+A entrada `bit_reversal` utiliza a inversão dos bits dos índices para definir a ordem dos valores. Na implementação atual de `generate_inputs.py`, esse tipo de entrada exige que `n` seja uma potência de 2. Por isso, os tamanhos atuais `1024`, `4096`, `16384` e `32768` atendem a essa restrição.
+
 ---
 
 ## 4. Gerar as entradas
@@ -173,7 +176,16 @@ input/
 
 Para cada tamanho configurado, são geradas as entradas indicadas em `tipos_entrada`.
 
+Na configuração atual são gerados quatro tipos:
+
+- `crescente` — valores de `1` até `n`;
+- `decrescente` — valores de `n` até `1`;
+- `aleatoria` — os valores de `1` até `n` são embaralhados;
+- `bit_reversal` — a posição dos valores é definida pela inversão dos bits dos índices.
+
 As entradas aleatórias utilizam a semente definida em `semente_aleatoria`.
+
+A geração `bit_reversal` exige tamanhos que sejam potências de 2.
 
 As mesmas entradas devem ser reutilizadas pelas versões Python, PyCpp e Cpp.
 
@@ -238,6 +250,15 @@ Os gráficos serão armazenados em:
 ```text
 graphs/python/
 ```
+
+São geradas duas figuras para a implementação:
+
+```text
+comparison_python_normal.png
+comparison_python_log.png
+```
+
+A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
 
 ---
 
@@ -315,6 +336,15 @@ Os gráficos serão armazenados em:
 ```text
 graphs/cpp/
 ```
+
+São geradas duas figuras para a implementação:
+
+```text
+comparison_cpp_normal.png
+comparison_cpp_log.png
+```
+
+A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
 
 ---
 
@@ -471,6 +501,15 @@ Os gráficos serão armazenados em:
 graphs/pycpp/
 ```
 
+São geradas duas figuras para a implementação:
+
+```text
+comparison_pycpp_normal.png
+comparison_pycpp_log.png
+```
+
+A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
+
 ---
 
 ## 7.8 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
@@ -511,19 +550,30 @@ A quantidade de tabelas comparativas corresponde a:
 quantidade de algoritmos configurados × quantidade de tipos de entrada
 ```
 
-Com os três algoritmos e os três tipos de entrada da configuração apresentada neste guia, são geradas 9 tabelas comparativas na pasta:
+Com os três algoritmos e os quatro tipos de entrada da configuração apresentada neste guia, são geradas 12 tabelas comparativas.
+
+As tabelas são organizadas em uma subpasta para cada algoritmo:
 
 ```text
 tables/comparison/
+├── radix_sort/
+│   ├── comparison_table_radix_sort_crescente.png
+│   ├── comparison_table_radix_sort_decrescente.png
+│   ├── comparison_table_radix_sort_aleatoria.png
+│   └── comparison_table_radix_sort_bit_reversal.png
+├── heap_sort/
+│   ├── comparison_table_heap_sort_crescente.png
+│   ├── comparison_table_heap_sort_decrescente.png
+│   ├── comparison_table_heap_sort_aleatoria.png
+│   └── comparison_table_heap_sort_bit_reversal.png
+└── shell_sort/
+    ├── comparison_table_shell_sort_crescente.png
+    ├── comparison_table_shell_sort_decrescente.png
+    ├── comparison_table_shell_sort_aleatoria.png
+    └── comparison_table_shell_sort_bit_reversal.png
 ```
 
-com nomes no padrão:
-
-```text
-comparison_table_radix_sort_crescente.png
-comparison_table_heap_sort_aleatoria.png
-comparison_table_shell_sort_decrescente.png
-```
+Cada subpasta reúne as tabelas referentes ao mesmo algoritmo para os diferentes tipos de entrada.
 
 Essas tabelas permitem comparar diretamente os resultados de Python puro, Python utilizando a biblioteca C++ por meio do nanobind e C++ puro.
 
@@ -553,36 +603,41 @@ PyCpp
 Cpp
 ```
 
-Para cada algoritmo e tipo de entrada, é gerada uma figura com quatro gráficos:
+Para cada algoritmo configurado são geradas duas figuras:
 
-- gráfico de linhas em escala normal;
-- gráfico de linhas em escala logarítmica;
-- gráfico de barras em escala normal;
-- gráfico de barras em escala logarítmica.
+- uma figura em escala normal;
+- uma figura em escala logarítmica.
+
+Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas de `Python`, `PyCpp` e `Cpp`, utilizando o tempo médio de execução. O desvio padrão não é exibido nos gráficos comparativos.
 
 Os algoritmos considerados são os presentes em `algoritmos`, e os tipos de entrada são os presentes em `tipos_entrada`, ambos definidos em `config/config.json`.
 
 A quantidade de figuras comparativas corresponde a:
 
 ```text
-quantidade de algoritmos configurados × quantidade de tipos de entrada
+quantidade de algoritmos configurados × 2 escalas
 ```
 
-Com os três algoritmos e os três tipos de entrada da configuração apresentada neste guia, são geradas 9 figuras comparativas na pasta:
+Com os três algoritmos da configuração atual, são geradas 6 figuras comparativas.
+
+Os gráficos também são organizados em uma subpasta para cada algoritmo:
 
 ```text
 graphs/comparison/
+├── radix_sort/
+│   ├── comparison_implementations_radix_sort_normal.png
+│   └── comparison_implementations_radix_sort_log.png
+├── heap_sort/
+│   ├── comparison_implementations_heap_sort_normal.png
+│   └── comparison_implementations_heap_sort_log.png
+└── shell_sort/
+    ├── comparison_implementations_shell_sort_normal.png
+    └── comparison_implementations_shell_sort_log.png
 ```
 
-com nomes no padrão:
+Cada subpasta reúne as duas escalas do mesmo algoritmo: normal e logarítmica.
 
-```text
-comparison_implementations_radix_sort_crescente.png
-comparison_implementations_heap_sort_aleatoria.png
-comparison_implementations_shell_sort_decrescente.png
-```
-
-Esses gráficos permitem comparar diretamente o desempenho de Python puro, Python utilizando a biblioteca C++ por meio do nanobind e C++ puro.
+Esses gráficos permitem comparar diretamente o desempenho de Python puro, Python utilizando a biblioteca C++ por meio do nanobind e C++ puro nos quatro tipos de entrada.
 
 ---
 
@@ -614,7 +669,7 @@ algoritmo,entrada,n,execucao,tempo_ms
 Exemplo:
 
 ```csv
-Radix Sort,crescente,100,1,0.123456
+Radix Sort,crescente,1024,1,0.123456
 ```
 
 A pasta `summaries/` contém os resultados estatísticos calculados a partir dos benchmarks.

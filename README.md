@@ -33,6 +33,7 @@ O objetivo é observar:
 ```text
 ProjAlgSort/
 ├── .venv/
+├── requirements.txt
 │
 ├── config/
 │   └── config.json
@@ -91,19 +92,30 @@ ProjAlgSort/
 │
 ├── graphs/
 │   ├── python/
-│   │   └── comparison_python_*.png
+│   │   ├── comparison_python_normal.png
+│   │   └── comparison_python_log.png
 │   ├── cpp/
-│   │   └── comparison_cpp_*.png
+│   │   ├── comparison_cpp_normal.png
+│   │   └── comparison_cpp_log.png
 │   ├── pycpp/
-│   │   └── comparison_pycpp_*.png
+│   │   ├── comparison_pycpp_normal.png
+│   │   └── comparison_pycpp_log.png
 │   └── comparison/
-│       └── comparison_implementations_*.png
+│       ├── radix_sort/
+│       │   ├── comparison_implementations_radix_sort_normal.png
+│       │   └── comparison_implementations_radix_sort_log.png
+│       ├── heap_sort/
+│       │   ├── comparison_implementations_heap_sort_normal.png
+│       │   └── comparison_implementations_heap_sort_log.png
+│       └── shell_sort/
+│           ├── comparison_implementations_shell_sort_normal.png
+│           └── comparison_implementations_shell_sort_log.png
 │
 │   # Organização dos gráficos:
-│   # python/     → gráficos dos algoritmos em Python puro
-│   # cpp/        → gráficos dos algoritmos em C++ puro
-│   # pycpp/      → gráficos dos algoritmos via nanobind
-│   # comparison/ → comparação Python × PyCpp × Cpp
+│   # python/     → comparação dos algoritmos em Python puro
+│   # cpp/        → comparação dos algoritmos em C++ puro
+│   # pycpp/      → comparação dos algoritmos via nanobind
+│   # comparison/ → comparação Python × PyCpp × Cpp, separada por algoritmo
 │
 ├── tables/
 │   ├── python/
@@ -113,7 +125,12 @@ ProjAlgSort/
 │   ├── pycpp/
 │   │   └── table_pycpp_*.png
 │   └── comparison/
-│       └── comparison_table_*.png
+│       ├── radix_sort/
+│       │   └── comparison_table_radix_sort_*.png
+│       ├── heap_sort/
+│       │   └── comparison_table_heap_sort_*.png
+│       └── shell_sort/
+│           └── comparison_table_shell_sort_*.png
 │
 ├── play.sh
 └── README.md
@@ -144,6 +161,8 @@ config/config.json
 ```
 
 Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, os algoritmos participantes, a quantidade de execuções cronometradas e a semente utilizada na geração das entradas aleatórias.
+
+Na configuração atual são utilizados os tamanhos `1024`, `4096`, `16384` e `32768`, com entradas `crescente`, `decrescente`, `aleatoria` e `bit_reversal`. Como a geração `bit_reversal` utilizada pelo projeto trabalha com inversão dos bits dos índices, os tamanhos dessa configuração são potências de 2.
 
 O ambiente virtual, a instalação de dependências e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
 

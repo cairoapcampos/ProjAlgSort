@@ -1,14 +1,15 @@
 {
     "tamanhos": [
-        100,
-        1000,
-        10000,
-        100000
+        1024,
+        4096,
+        16384,
+        32768
     ],
     "tipos_entrada": [
         "crescente",
         "decrescente",
-        "aleatoria"
+        "aleatoria",
+        "bit_reversal"
     ],
     "algoritmos": [
         {

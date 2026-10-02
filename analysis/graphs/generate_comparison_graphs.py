@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -152,8 +153,8 @@ implementacoes = [
 
 marcadores = {
     "Python": "o",
-    "Cpp": "s",
-    "PyCpp": "^"
+    "PyCpp": "^",
+    "Cpp": "s"
 }
 
 
@@ -257,49 +258,6 @@ def configurar_grafico_linhas(
     eixo.legend()
 
 
-def configurar_grafico_barras(
-    eixo,
-    escala_logaritmica=False
-):
-
-    eixo.set_xticks(
-        posicoes
-    )
-
-    eixo.set_xticklabels(
-        tamanhos
-    )
-
-    eixo.set_xlabel(
-        "Tamanho da Entrada (n)"
-    )
-
-    eixo.set_ylabel(
-        "Tempo Médio de Execução (ms)"
-    )
-
-
-    if escala_logaritmica:
-
-        eixo.set_yscale(
-            "log"
-        )
-
-    else:
-
-        eixo.yaxis.set_major_locator(
-            MaxNLocator(nbins=10)
-        )
-
-
-    eixo.grid(
-        axis="y"
-    )
-
-
-    eixo.legend()
-
-
 def formatar_nome_entrada(
     tipo_entrada
 ):
@@ -312,6 +270,9 @@ def formatar_nome_entrada(
 
     if tipo_entrada == "aleatoria":
         return "Aleatória"
+
+    if tipo_entrada == "bit_reversal":
+        return "Bit-reversal"
 
     return tipo_entrada
 
@@ -328,213 +289,134 @@ def formatar_nome_algoritmo(
 
 
 # ============================================================
-# Geração dos quatro gráficos comparativos
+# Geração das figuras comparativas
 # ============================================================
 
-def gerar_graficos(
+def gerar_figura(
     nome_algoritmo,
-    tipo_entrada
+    escala_logaritmica,
+    nome_arquivo
 ):
 
-    resultados = {}
+    # Organiza os tipos de entrada em duas colunas.
+    quantidade_colunas = 2
 
-
-    for implementacao in implementacoes:
-
-        (
-            tamanhos_resultados,
-            medias,
-            desvios
-        ) = obter_resultados(
-            nome_algoritmo,
-            tipo_entrada,
-            implementacao
-        )
-
-
-        if tamanhos_resultados != tamanhos:
-
-            raise RuntimeError(
-                "Os tamanhos das entradas não correspondem "
-                f"à configuração para {implementacao}, "
-                f"{nome_algoritmo}, {tipo_entrada}."
-            )
-
-
-        resultados[implementacao] = {
-            "medias": medias,
-            "desvios": desvios
-        }
+    quantidade_linhas = math.ceil(
+        len(tipos_entrada) /
+        quantidade_colunas
+    )
 
 
     figura, eixos = plt.subplots(
-        2,
-        2,
-        figsize=(18, 10)
+        quantidade_linhas,
+        quantidade_colunas,
+        figsize=(
+            16,
+            5 * quantidade_linhas
+        ),
+        squeeze=False
     )
 
 
-    # ========================================================
-    # Gráfico 1 - Linhas em escala normal
-    # ========================================================
+    eixos_lista = eixos.flatten()
 
-    for implementacao in implementacoes:
-
-        eixos[0][0].plot(
-            posicoes,
-            resultados[implementacao]["medias"],
-            marker=marcadores[implementacao],
-            label=implementacao
-        )
-
-
-    eixos[0][0].set_title(
-        "Gráfico de Linhas — Escala Normal"
-    )
-
-
-    configurar_grafico_linhas(
-        eixos[0][0],
-        escala_logaritmica=False
-    )
-
-
-    # ========================================================
-    # Gráfico 2 - Linhas em escala logarítmica
-    # ========================================================
-
-    for implementacao in implementacoes:
-
-        eixos[0][1].plot(
-            posicoes,
-            resultados[implementacao]["medias"],
-            marker=marcadores[implementacao],
-            label=implementacao
-        )
-
-
-    eixos[0][1].set_title(
-        "Gráfico de Linhas — Escala Logarítmica"
-    )
-
-
-    configurar_grafico_linhas(
-        eixos[0][1],
-        escala_logaritmica=True
-    )
-
-
-    # ========================================================
-    # Posições utilizadas pelos gráficos de barras
-    # ========================================================
-
-    quantidade_implementacoes = len(
-        implementacoes
-    )
-
-
-    largura = min(
-        0.22,
-        0.8 /
-        quantidade_implementacoes
-    )
-
-
-    posicoes_barras = {}
-
-
-    for indice, implementacao in enumerate(
-        implementacoes
+    for indice_entrada, tipo_entrada in enumerate(
+        tipos_entrada
     ):
 
-        deslocamento = (
-            indice -
-            (
-                quantidade_implementacoes -
-                1
-            ) /
-            2
-        ) * largura
-
-
-        posicoes_barras[implementacao] = [
-            posicao +
-            deslocamento
-            for posicao in posicoes
+        eixo = eixos_lista[
+            indice_entrada
         ]
 
 
-    # ========================================================
-    # Gráfico 3 - Barras em escala normal
-    # ========================================================
+        for implementacao in implementacoes:
 
-    for implementacao in implementacoes:
+            (
+                tamanhos_resultados,
+                medias,
+                desvios
+            ) = obter_resultados(
+                nome_algoritmo,
+                tipo_entrada,
+                implementacao
+            )
 
-        eixos[1][0].bar(
-            posicoes_barras[implementacao],
-            resultados[implementacao]["medias"],
-            largura,
-            yerr=resultados[implementacao]["desvios"],
-            capsize=5,
-            label=implementacao
+
+            if tamanhos_resultados != tamanhos:
+
+                raise RuntimeError(
+                    "Os tamanhos das entradas não correspondem "
+                    f"à configuração para {implementacao}, "
+                    f"{nome_algoritmo}, {tipo_entrada}."
+                )
+
+
+            eixo.plot(
+                posicoes,
+                medias,
+                marker=marcadores[
+                    implementacao
+                ],
+                label=implementacao
+            )
+
+
+        nome_entrada = formatar_nome_entrada(
+            tipo_entrada
         )
 
 
-    eixos[1][0].set_title(
-        "Gráfico de Barras — Escala Normal"
-    )
-
-
-    configurar_grafico_barras(
-        eixos[1][0],
-        escala_logaritmica=False
-    )
-
-
-    # ========================================================
-    # Gráfico 4 - Barras em escala logarítmica
-    # ========================================================
-
-    for implementacao in implementacoes:
-
-        eixos[1][1].bar(
-            posicoes_barras[implementacao],
-            resultados[implementacao]["medias"],
-            largura,
-            yerr=resultados[implementacao]["desvios"],
-            capsize=5,
-            label=implementacao
+        eixo.set_title(
+            f"Entrada {nome_entrada}"
         )
 
 
-    eixos[1][1].set_title(
-        "Gráfico de Barras — Escala Logarítmica"
-    )
+        configurar_grafico_linhas(
+            eixo,
+            escala_logaritmica=escala_logaritmica
+        )
 
 
-    configurar_grafico_barras(
-        eixos[1][1],
-        escala_logaritmica=True
-    )
+    # Oculta eixos não utilizados caso a quantidade de tipos
+    # de entrada não complete a última linha da figura.
+    for indice_eixo in range(
+        len(tipos_entrada),
+        len(eixos_lista)
+    ):
+
+        eixos_lista[
+            indice_eixo
+        ].set_visible(
+            False
+        )
 
 
-    # ========================================================
-    # Título geral
-    # ========================================================
+    if escala_logaritmica:
 
-    nome_entrada = formatar_nome_entrada(
-        tipo_entrada
-    )
+        nome_escala = "Escala Logarítmica"
+
+    else:
+
+        nome_escala = "Escala Normal"
 
 
     figura.suptitle(
-        f"{nome_algoritmo} — "
-        f"Comparação Python × PyCpp × Cpp — "
-        f"Entrada {nome_entrada}"
+        (
+            f"{nome_algoritmo} — "
+            "Comparação Python × PyCpp × Cpp — "
+            f"{nome_escala}"
+        )
     )
 
 
-    plt.tight_layout()
+    plt.tight_layout(
+        rect=[
+            0,
+            0,
+            1,
+            0.95
+        ]
+    )
 
 
     nome_algoritmo_arquivo = formatar_nome_algoritmo(
@@ -542,13 +424,21 @@ def gerar_graficos(
     )
 
 
-    caminho = (
+    diretorio_algoritmo = (
         diretorio_graficos /
-        (
-            "comparison_implementations_"
-            f"{nome_algoritmo_arquivo}_"
-            f"{tipo_entrada}.png"
-        )
+        nome_algoritmo_arquivo
+    )
+
+
+    diretorio_algoritmo.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+
+    caminho = (
+        diretorio_algoritmo /
+        nome_arquivo
     )
 
 
@@ -576,18 +466,36 @@ def main():
         ]
 
 
-        for tipo_entrada in tipos_entrada:
+        nome_algoritmo_arquivo = formatar_nome_algoritmo(
+            nome_algoritmo
+        )
 
-            gerar_graficos(
-                nome_algoritmo,
-                tipo_entrada
+
+        gerar_figura(
+            nome_algoritmo,
+            escala_logaritmica=False,
+            nome_arquivo=(
+                "comparison_implementations_"
+                f"{nome_algoritmo_arquivo}_normal.png"
             )
+        )
+
+
+        gerar_figura(
+            nome_algoritmo,
+            escala_logaritmica=True,
+            nome_arquivo=(
+                "comparison_implementations_"
+                f"{nome_algoritmo_arquivo}_log.png"
+            )
+        )
 
 
     print(
         "Gráficos comparativos entre Python, PyCpp e Cpp "
         "gerados com sucesso."
     )
+
 
     print(
         "Arquivos salvos em:",
