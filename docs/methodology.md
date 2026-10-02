@@ -30,6 +30,22 @@ config/config.json
 
 Os mesmos arquivos de entrada são utilizados pelas três versões do experimento.
 
+
+Ao iniciar o `play.sh`, é criada uma pasta própria para a rodada dentro de `rounds/`. Quando a execução termina com sucesso, ela contém as entradas, os resultados, as tabelas e os gráficos produzidos. Se uma etapa falhar ou a execução for interrompida, a pasta parcial permanece e ocupa seu número; uma execução posterior cria outra rodada e não retoma nem remove a anterior.
+
+Uma rodada possui, de forma geral:
+
+```text
+rounds/round_XXX/
+├── config/
+├── input/
+├── results/
+├── tables/
+└── graphs/
+```
+
+A configuração operacional continua sendo `config/config.json`. No início da execução, o `play.sh` copia esse arquivo para `rounds/round_XXX/config/config.json`, preservando um registro da configuração utilizada naquela rodada.
+
 ### 1.1 Algoritmos
 
 Atualmente, o projeto disponibiliza:
@@ -74,7 +90,7 @@ As tabelas utilizam essas duas estatísticas. Nos gráficos atuais, são represe
 
 Para cada implementação são geradas duas figuras de comparação entre algoritmos: uma em escala normal e outra em escala logarítmica. Cada figura contém um subgráfico para cada tipo de entrada. Para a comparação entre implementações, são geradas duas figuras por algoritmo, também em escala normal e logarítmica, com um subgráfico para cada tipo de entrada.
 
-As três implementações são processadas pelo mesmo script de estatísticas e pelos mesmos scripts individuais de tabelas e gráficos, variando apenas o parâmetro que identifica `python`, `cpp` ou `pycpp`. Os scripts de tabelas e gráficos também utilizam a configuração do experimento para considerar somente os algoritmos e tipos de entrada selecionados. Isso mantém o procedimento de análise uniforme entre as três versões.
+As três implementações são processadas pelo mesmo script de estatísticas e pelos mesmos scripts individuais de tabelas e gráficos localizados em `scripts/`, variando apenas o parâmetro que identifica `python`, `cpp` ou `pycpp`. Os scripts de tabelas e gráficos também utilizam a configuração do experimento para considerar somente os algoritmos e tipos de entrada selecionados. Isso mantém o procedimento de análise uniforme entre as três versões.
 
 ---
 

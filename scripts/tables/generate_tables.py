@@ -13,13 +13,29 @@ import pandas as pd
 diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
+
+# A implementação e a pasta da rodada são informadas pelo play.sh.
+if len(sys.argv) != 3:
+
+    raise RuntimeError(
+        "Informe a implementação e o diretório da rodada."
+    )
+
+
+diretorio_rodada = Path(
+    sys.argv[2]
+).resolve()
+
+
 diretorio_summaries = (
-    diretorio_projeto /
+    diretorio_rodada /
     "results" /
     "summaries"
 )
 
 
+# O arquivo principal de configuração continua sendo utilizado
+# normalmente pelo projeto.
 arquivo_config = (
     diretorio_projeto /
     "config" /
@@ -63,14 +79,6 @@ if len(algoritmos_configurados) == 0:
 # Implementação analisada
 # ============================================================
 
-if len(sys.argv) != 2:
-
-    raise RuntimeError(
-        "Informe a implementação: "
-        "python, cpp ou pycpp."
-    )
-
-
 implementacao = sys.argv[1].lower()
 
 
@@ -99,7 +107,7 @@ rotulo = rotulos[
 # ============================================================
 
 diretorio_tabelas = (
-    diretorio_projeto /
+    diretorio_rodada /
     "tables" /
     implementacao
 )
@@ -507,9 +515,17 @@ def main():
     )
 
 
+    # Exibe o caminho a partir da pasta raiz do projeto.
+    caminho_exibicao = (
+        Path(diretorio_projeto.name) /
+        diretorio_tabelas.relative_to(
+            diretorio_projeto
+        )
+    )
+
     print(
         "Arquivos salvos em:",
-        diretorio_tabelas
+        caminho_exibicao
     )
 
 

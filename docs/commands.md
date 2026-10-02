@@ -12,6 +12,38 @@ A seleção dos algoritmos executados também é feita nesse arquivo. Os comando
 
 Configuração atual: tamanhos `1024`, `4096`, `16384` e `32768`; entradas `crescente`, `decrescente`, `aleatoria` e `bit_reversal`.
 
+
+## Diretório da rodada
+
+Os comandos manuais abaixo usam `rounds/round_001` como exemplo.
+
+Na execução normal do projeto, recomenda-se utilizar:
+
+```bash
+./play.sh
+```
+
+O `play.sh` cria automaticamente a próxima rodada disponível (`round_001`, `round_002`, ...), prepara suas subpastas e executa todas as etapas.
+
+Para executar as etapas manualmente, primeiro crie a estrutura da rodada:
+
+```bash
+mkdir -p \
+    rounds/round_001/config \
+    rounds/round_001/input \
+    rounds/round_001/results/benchmarks \
+    rounds/round_001/results/summaries \
+    rounds/round_001/tables \
+    rounds/round_001/graphs
+```
+
+Depois copie a configuração utilizada para a pasta da rodada:
+
+```bash
+cp config/config.json rounds/round_001/config/config.json
+```
+
+
 ## Acessar ambiente virtual Python
 
 Caso o ambiente virtual `.venv` ainda não tenha sido criado em uma execução anterior, execute:
@@ -38,7 +70,7 @@ python -m pip install -r requirements.txt
 As entradas são geradas de acordo com `config/config.json`.
 
 ```bash
-python input/generate_inputs.py
+python scripts/input/generate_inputs.py rounds/round_001
 ```
 
 
@@ -46,19 +78,19 @@ python input/generate_inputs.py
 
 
 ```bash
-python language/python/benchmark_python.py
+python language/python/benchmark_python.py rounds/round_001
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics.py python
+python scripts/statistics/calculate_statistics.py python rounds/round_001
 ```
 
 ```bash
-python analysis/tables/generate_tables.py python
+python scripts/tables/generate_tables.py python rounds/round_001
 ```
 
 ```bash
-python analysis/graphs/generate_graphs.py python
+python scripts/graphs/generate_graphs.py python rounds/round_001
 ```
 
 
@@ -73,19 +105,19 @@ g++ -std=c++17 -O3 \
 ```
 
 ```bash
-./language/cpp/benchmark_cpp
+./language/cpp/benchmark_cpp rounds/round_001
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics.py cpp
+python scripts/statistics/calculate_statistics.py cpp rounds/round_001
 ```
 
 ```bash
-python analysis/tables/generate_tables.py cpp
+python scripts/tables/generate_tables.py cpp rounds/round_001
 ```
 
 ```bash
-python analysis/graphs/generate_graphs.py cpp
+python scripts/graphs/generate_graphs.py cpp rounds/round_001
 ```
 
 
@@ -119,19 +151,19 @@ mv language/pycpp/sorting_algorithms_binding*.so \
 ```
 
 ```bash
-python language/pycpp/benchmark_pycpp.py
+python language/pycpp/benchmark_pycpp.py rounds/round_001
 ```
 
 ```bash
-python analysis/statistics/calculate_statistics.py pycpp
+python scripts/statistics/calculate_statistics.py pycpp rounds/round_001
 ```
 
 ```bash
-python analysis/tables/generate_tables.py pycpp
+python scripts/tables/generate_tables.py pycpp rounds/round_001
 ```
 
 ```bash
-python analysis/graphs/generate_graphs.py pycpp
+python scripts/graphs/generate_graphs.py pycpp rounds/round_001
 ```
 
 
@@ -139,11 +171,11 @@ python analysis/graphs/generate_graphs.py pycpp
 
 
 ```bash
-python analysis/tables/generate_comparison_tables.py
+python scripts/tables/generate_comparison_tables.py rounds/round_001
 ```
 
 ```bash
-python analysis/graphs/generate_comparison_graphs.py
+python scripts/graphs/generate_comparison_graphs.py rounds/round_001
 ```
 
 ## Finalizar o ambiente virtual

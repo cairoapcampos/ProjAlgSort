@@ -1,4 +1,5 @@
 import json
+import sys
 import warnings
 from pathlib import Path
 
@@ -18,19 +19,36 @@ warnings.filterwarnings(
 diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
+
+# A pasta da rodada é informada pelo play.sh.
+if len(sys.argv) != 2:
+
+    raise RuntimeError(
+        "Informe o diretório da rodada."
+    )
+
+
+diretorio_rodada = Path(
+    sys.argv[1]
+).resolve()
+
+
 diretorio_summaries = (
-    diretorio_projeto /
+    diretorio_rodada /
     "results" /
     "summaries"
 )
 
+
 diretorio_tabelas = (
-    diretorio_projeto /
+    diretorio_rodada /
     "tables" /
     "comparison"
 )
 
 
+# O arquivo principal de configuração continua sendo utilizado
+# normalmente pelo projeto.
 arquivo_config = (
     diretorio_projeto /
     "config" /
@@ -504,9 +522,17 @@ def main():
     )
 
 
+    # Exibe o caminho a partir da pasta raiz do projeto.
+    caminho_exibicao = (
+        Path(diretorio_projeto.name) /
+        diretorio_tabelas.relative_to(
+            diretorio_projeto
+        )
+    )
+
     print(
         "Arquivos salvos em:",
-        diretorio_tabelas
+        caminho_exibicao
     )
 
 

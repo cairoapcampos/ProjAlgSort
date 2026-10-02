@@ -1,5 +1,6 @@
 import csv
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -13,17 +14,35 @@ import sorting_algorithms_binding as modulo_algoritmos
 diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
+
+# A pasta da rodada é informada pelo play.sh.
+if len(sys.argv) != 2:
+
+    raise RuntimeError(
+        "Informe o diretório da rodada."
+    )
+
+
+diretorio_rodada = Path(
+    sys.argv[1]
+).resolve()
+
+
 diretorio_entradas = (
-    diretorio_projeto /
+    diretorio_rodada /
     "input"
 )
 
+
 diretorio_resultados = (
-    diretorio_projeto /
+    diretorio_rodada /
     "results" /
     "benchmarks"
 )
 
+
+# O arquivo principal de configuração continua sendo utilizado
+# normalmente pelo projeto.
 arquivo_config = (
     diretorio_projeto /
     "config" /
@@ -333,9 +352,17 @@ def main():
         "Benchmark concluído."
     )
 
+    # Exibe o caminho a partir da pasta raiz do projeto.
+    caminho_exibicao = (
+        Path(diretorio_projeto.name) /
+        arquivo_resultados.relative_to(
+            diretorio_projeto
+        )
+    )
+
     print(
         "Resultados salvos em:",
-        arquivo_resultados
+        caminho_exibicao
     )
 
 

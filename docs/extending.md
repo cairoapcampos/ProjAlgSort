@@ -26,6 +26,20 @@ config/config.json
 
 Os benchmarks devem utilizar os mesmos arquivos de entrada e produzir resultados com o mesmo formato. Dessa forma, os scripts de estatísticas, tabelas e gráficos podem trabalhar sobre uma estrutura comum.
 
+
+As execuções são organizadas em `rounds/<rodada>/`. Cada rodada concentra as entradas e todas as saídas produzidas naquela execução, além de uma cópia da configuração usada para documentação:
+
+```text
+rounds/<rodada>/
+├── config/
+├── input/
+├── results/
+├── tables/
+└── graphs/
+```
+
+O `play.sh` cria essas pastas automaticamente e repassa o diretório da rodada aos demais programas.
+
 ### 1.1 Fluxo de execução
 
 O `play.sh` coordena a execução completa do experimento. De forma simplificada, o fluxo é:
@@ -33,19 +47,19 @@ O `play.sh` coordena a execução completa do experimento. De forma simplificada
 ```text
 play.sh
 │
-├──→ input/generate_inputs.py
+├──→ scripts/input/generate_inputs.py
 │
 ├──→ language/python/benchmark_python.py
 ├──→ language/cpp/benchmark_cpp
 ├──→ language/pycpp/benchmark_pycpp.py
 │
-├──→ analysis/statistics/calculate_statistics.py
+├──→ scripts/statistics/calculate_statistics.py
 │
-├──→ analysis/tables/generate_tables.py
-├──→ analysis/graphs/generate_graphs.py
+├──→ scripts/tables/generate_tables.py
+├──→ scripts/graphs/generate_graphs.py
 │
-├──→ analysis/tables/generate_comparison_tables.py
-└──→ analysis/graphs/generate_comparison_graphs.py
+├──→ scripts/tables/generate_comparison_tables.py
+└──→ scripts/graphs/generate_comparison_graphs.py
 ```
 
 Esse diagrama representa **a ordem geral de execução**, e não as dependências entre os arquivos.
@@ -57,9 +71,9 @@ A árvore abaixo representa as principais relações entre configuração, códi
 ```text
 config/config.json
 │
-├──→ input/generate_inputs.py
+├──→ scripts/input/generate_inputs.py
 │       │
-│       └──→ input/*.csv
+│       └──→ rounds/<rodada>/input/*.csv
 │               │
 │               ├──→ language/python/benchmark_python.py
 │               │       │
@@ -72,10 +86,10 @@ config/config.json
 ├──→ language/python/benchmark_python.py
 ├──→ language/cpp/benchmark_cpp
 ├──→ language/pycpp/benchmark_pycpp.py
-├──→ analysis/tables/generate_tables.py
-├──→ analysis/graphs/generate_graphs.py
-├──→ analysis/tables/generate_comparison_tables.py
-└──→ analysis/graphs/generate_comparison_graphs.py
+├──→ scripts/tables/generate_tables.py
+├──→ scripts/graphs/generate_graphs.py
+├──→ scripts/tables/generate_comparison_tables.py
+└──→ scripts/graphs/generate_comparison_graphs.py
 
 
 language/cpp/benchmark_cpp.cpp
@@ -100,39 +114,39 @@ language/cpp/sorting_algorithms.hpp
 
 
 language/python/benchmark_python.py
-└──→ results/benchmarks/benchmark_results_python.csv
+└──→ rounds/<rodada>/results/benchmarks/benchmark_results_python.csv
 
 language/pycpp/benchmark_pycpp.py
-└──→ results/benchmarks/benchmark_results_pycpp.csv
+└──→ rounds/<rodada>/results/benchmarks/benchmark_results_pycpp.csv
 
 language/cpp/benchmark_cpp
-└──→ results/benchmarks/benchmark_results_cpp.csv
+└──→ rounds/<rodada>/results/benchmarks/benchmark_results_cpp.csv
 
 
-results/benchmarks/benchmark_results_python.csv
-results/benchmarks/benchmark_results_pycpp.csv
-results/benchmarks/benchmark_results_cpp.csv
+rounds/<rodada>/results/benchmarks/benchmark_results_python.csv
+rounds/<rodada>/results/benchmarks/benchmark_results_pycpp.csv
+rounds/<rodada>/results/benchmarks/benchmark_results_cpp.csv
         │
-        └──→ analysis/statistics/calculate_statistics.py
+        └──→ scripts/statistics/calculate_statistics.py
                 │
-                ├──→ results/summaries/summary_python.csv
-                ├──→ results/summaries/summary_pycpp.csv
-                └──→ results/summaries/summary_cpp.csv
+                ├──→ rounds/<rodada>/results/summaries/summary_python.csv
+                ├──→ rounds/<rodada>/results/summaries/summary_pycpp.csv
+                └──→ rounds/<rodada>/results/summaries/summary_cpp.csv
 
 
-results/summaries/summary_*.csv
+rounds/<rodada>/results/summaries/summary_*.csv
 │
-├──→ analysis/tables/generate_tables.py
-│       └──→ tables/<implementacao>/*.png
+├──→ scripts/tables/generate_tables.py
+│       └──→ rounds/<rodada>/tables/<implementacao>/*.png
 │
-├──→ analysis/graphs/generate_graphs.py
-│       └──→ graphs/<implementacao>/*.png
+├──→ scripts/graphs/generate_graphs.py
+│       └──→ rounds/<rodada>/graphs/<implementacao>/*.png
 │
-├──→ analysis/tables/generate_comparison_tables.py
-│       └──→ tables/comparison/<algoritmo>/*.png
+├──→ scripts/tables/generate_comparison_tables.py
+│       └──→ rounds/<rodada>/tables/comparison/<algoritmo>/*.png
 │
-└──→ analysis/graphs/generate_comparison_graphs.py
-        └──→ graphs/comparison/<algoritmo>/*.png
+└──→ scripts/graphs/generate_comparison_graphs.py
+        └──→ rounds/<rodada>/graphs/comparison/<algoritmo>/*.png
 ```
 
 Na árvore:
@@ -143,7 +157,7 @@ Na árvore:
 - `language/cpp/benchmark_cpp.cpp` representa o código-fonte do benchmark, enquanto `language/cpp/benchmark_cpp` representa o executável gerado e efetivamente executado;
 - `language/cpp/sorting_algorithms.cpp` e `sorting_algorithms.hpp` participam tanto da compilação do C++ puro quanto do build do módulo PyCpp, pois as duas formas reutilizam as mesmas implementações C++;
 - `language/pycpp/sorting_algorithms_binding.so` é gerado pelo build com CMake/nanobind e depois importado por `benchmark_pycpp.py`;
-- `analysis/statistics/calculate_statistics.py` recebe os arquivos brutos de benchmark e produz os resumos utilizados nas etapas seguintes.
+- `scripts/statistics/calculate_statistics.py` recebe os arquivos brutos de benchmark e produz os resumos utilizados nas etapas seguintes.
 
 ### 1.3 Matriz de impacto
 
@@ -156,7 +170,7 @@ A tabela abaixo resume quais arquivos normalmente precisam ser avaliados para ca
 | Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise; se `bit_reversal` estiver ativo, os tamanhos devem permanecer potências de 2 |
 | Alterar quantidade de execuções | `config/config.json` | código dos algoritmos e geração das entradas |
 | Alterar tipos de entrada existentes | `config/config.json` | código dos algoritmos |
-| Criar um novo tipo de entrada | `config/config.json` e, quando necessário, `input/generate_inputs.py` | implementações dos algoritmos, se aceitarem o mesmo formato de entrada |
+| Criar um novo tipo de entrada | `config/config.json` e, quando necessário, `scripts/input/generate_inputs.py` | implementações dos algoritmos, se aceitarem o mesmo formato de entrada |
 | Alterar metodologia de medição | benchmarks afetados e `docs/methodology.md` | geração das entradas, se os dados permanecerem iguais |
 | Alterar formato dos resultados | benchmarks e scripts de análise que leem os CSVs | código dos algoritmos, se a interface deles não mudar |
 
@@ -281,7 +295,7 @@ Caso o identificador configurado não esteja disponível em uma das implementaç
 Mantendo o mesmo `nome` do algoritmo nos arquivos CSV, o script:
 
 ```text
-analysis/statistics/calculate_statistics.py
+scripts/statistics/calculate_statistics.py
 ```
 
 processa automaticamente os registros encontrados.
@@ -289,10 +303,10 @@ processa automaticamente os registros encontrados.
 Os scripts:
 
 ```text
-analysis/tables/generate_tables.py
-analysis/graphs/generate_graphs.py
-analysis/tables/generate_comparison_tables.py
-analysis/graphs/generate_comparison_graphs.py
+scripts/tables/generate_tables.py
+scripts/graphs/generate_graphs.py
+scripts/tables/generate_comparison_tables.py
+scripts/graphs/generate_comparison_graphs.py
 ```
 
 utilizam os algoritmos definidos em `config/config.json`.
@@ -305,16 +319,16 @@ Assim, adicionar um novo algoritmo não exige criar novos scripts de análise. O
 Ao adicionar apenas um novo algoritmo, normalmente não é necessário alterar:
 
 ```text
-analysis/statistics/calculate_statistics.py
-analysis/tables/generate_tables.py
-analysis/graphs/generate_graphs.py
-analysis/tables/generate_comparison_tables.py
-analysis/graphs/generate_comparison_graphs.py
+scripts/statistics/calculate_statistics.py
+scripts/tables/generate_tables.py
+scripts/graphs/generate_graphs.py
+scripts/tables/generate_comparison_tables.py
+scripts/graphs/generate_comparison_graphs.py
 ```
 
 O script de estatísticas processa os algoritmos presentes nos arquivos CSV, enquanto os scripts de tabelas e gráficos utilizam a lista `algoritmos` definida em `config/config.json`.
 
-Também não é necessário alterar `input/generate_inputs.py` apenas por causa da inclusão de um novo algoritmo, pois os mesmos arquivos de entrada são reutilizados por todos eles.
+Também não é necessário alterar `scripts/input/generate_inputs.py` apenas por causa da inclusão de um novo algoritmo, pois os mesmos arquivos de entrada são reutilizados por todos eles.
 
 Esses arquivos só precisam ser modificados se a extensão alterar o formato dos dados, a organização das implementações, os tipos de entrada ou a própria metodologia de análise.
 
@@ -356,13 +370,13 @@ para obter os parâmetros compartilhados do experimento:
 - quantidade de execuções;
 - semente utilizada na geração das entradas aleatórias.
 
-A geração das entradas permanece centralizada em:
+O código responsável pela geração das entradas permanece centralizado em:
 
 ```text
-input/generate_inputs.py
+scripts/input/generate_inputs.py
 ```
 
-Portanto, a nova implementação deve reutilizar os mesmos arquivos CSV já utilizados pelas demais versões.
+Portanto, a nova implementação deve reutilizar os mesmos arquivos CSV da rodada já utilizados pelas demais versões.
 
 ---
 
@@ -389,7 +403,7 @@ Caso uma nova forma de implementação possua custos próprios de integração, 
 O arquivo de resultados deve seguir o padrão:
 
 ```text
-results/benchmarks/benchmark_results_<identificador>.csv
+rounds/<rodada>/results/benchmarks/benchmark_results_<identificador>.csv
 ```
 
 e utilizar as colunas:
@@ -409,7 +423,7 @@ Manter esse formato é importante porque ele permite reutilizar a etapa de anál
 O script:
 
 ```text
-analysis/statistics/calculate_statistics.py
+scripts/statistics/calculate_statistics.py
 ```
 
 recebe atualmente o identificador da implementação como argumento.
@@ -419,7 +433,7 @@ Para reconhecer uma nova implementação, é necessário acrescentar seu identif
 O resumo seguirá o padrão:
 
 ```text
-results/summaries/summary_<identificador>.csv
+rounds/<rodada>/results/summaries/summary_<identificador>.csv
 ```
 
 com as colunas:
@@ -435,8 +449,8 @@ algoritmo,entrada,n,media_ms,desvio_padrao_ms
 Os scripts:
 
 ```text
-analysis/tables/generate_tables.py
-analysis/graphs/generate_graphs.py
+scripts/tables/generate_tables.py
+scripts/graphs/generate_graphs.py
 ```
 
 também validam os identificadores das implementações.
@@ -446,8 +460,8 @@ Para utilizar a nova implementação, seu identificador e rótulo devem ser adic
 Os arquivos poderão então ser organizados em:
 
 ```text
-tables/<identificador>/
-graphs/<identificador>/
+rounds/<rodada>/tables/<identificador>/
+rounds/<rodada>/graphs/<identificador>/
 ```
 
 Na organização atual dos gráficos, `generate_graphs.py` produz duas figuras por implementação: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos e compara, em cada subgráfico, os algoritmos selecionados.
@@ -467,8 +481,8 @@ Cpp
 Se a nova implementação também fizer parte das comparações, será necessário incluí-la em:
 
 ```text
-analysis/tables/generate_comparison_tables.py
-analysis/graphs/generate_comparison_graphs.py
+scripts/tables/generate_comparison_tables.py
+scripts/graphs/generate_comparison_graphs.py
 ```
 
 Isso inclui a leitura do novo arquivo de resumo e sua inclusão na lista de implementações comparadas.
@@ -478,7 +492,7 @@ Na organização atual, os resultados comparativos são separados por algoritmo.
 O script `generate_comparison_tables.py` cria uma subpasta para cada algoritmo em:
 
 ```text
-tables/comparison/<algoritmo>/
+rounds/<rodada>/tables/comparison/<algoritmo>/
 ```
 
 Nessa subpasta são armazenadas as tabelas correspondentes aos diferentes tipos de entrada.
@@ -486,7 +500,7 @@ Nessa subpasta são armazenadas as tabelas correspondentes aos diferentes tipos 
 Da mesma forma, `generate_comparison_graphs.py` cria uma subpasta para cada algoritmo em:
 
 ```text
-graphs/comparison/<algoritmo>/
+rounds/<rodada>/graphs/comparison/<algoritmo>/
 ```
 
 Para cada algoritmo configurado são produzidas duas figuras: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada em subgráficos e compara Python, PyCpp e Cpp em cada um deles.
@@ -601,7 +615,7 @@ A região cronometrada, o aquecimento, a quantidade de execuções e as validaç
 [ ] executar os três benchmarks
 [ ] confirmar os arquivos CSV
 [ ] confirmar que somente os algoritmos configurados aparecem nos resultados
-[ ] remover ou separar resultados antigos, quando necessário
+[ ] utilizar uma nova rodada para manter os resultados separados, quando necessário
 [ ] gerar estatísticas, tabelas e gráficos
 ```
 
@@ -622,7 +636,7 @@ A região cronometrada, o aquecimento, a quantidade de execuções e as validaç
 [ ] integrar os scripts comparativos, se necessário
 [ ] integrar play.sh, se necessário
 [ ] confirmar que a nova implementação aparece nos CSVs, tabelas e gráficos esperados
-[ ] remover ou separar resultados antigos, quando necessário
+[ ] utilizar uma nova rodada para manter os resultados separados, quando necessário
 [ ] atualizar dependências e documentação
 ```
 
@@ -630,13 +644,15 @@ A região cronometrada, o aquecimento, a quantidade de execuções e as validaç
 
 ## 8. Teste recomendado após uma extensão
 
+Se o teste for executado manualmente, em vez de utilizar o `play.sh`, crie previamente a estrutura da rodada conforme descrito no [guia de execução](guide.md) ou no [resumo de comandos](commands.md).
+
 ### 8.1 Resultados de execuções anteriores
 
-Ao alterar a seleção de algoritmos ou tipos de entrada, é recomendável verificar as pastas de saída antes de considerar uma nova execução como resultado final.
+Ao alterar a seleção de algoritmos ou tipos de entrada, recomenda-se iniciar uma nova rodada para preservar separadamente os resultados de cada configuração.
 
-Os arquivos CSV de benchmark e resumo são recriados para cada implementação, mas imagens de tabelas ou gráficos geradas em execuções anteriores podem permanecer nas pastas caso deixem de fazer parte da configuração atual.
+Como cada execução utiliza uma pasta própria em `rounds/`, os arquivos de benchmark, resumos, tabelas e gráficos de uma rodada não são misturados com os de execuções anteriores.
 
-Por isso, antes de uma execução oficial, remova ou separe resultados antigos que possam ser confundidos com os resultados da configuração atual.
+Por isso, antes de uma execução oficial, utilize uma nova rodada para evitar misturar os resultados da configuração atual com execuções anteriores.
 
 ### 8.2 Teste reduzido
 

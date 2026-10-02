@@ -359,10 +359,10 @@ int main(
 ) {
     try {
 
-        if (argc < 1) {
+        if (argc != 2) {
 
             throw std::runtime_error(
-                "Nao foi possivel determinar o caminho do programa."
+                "Informe o diretorio da rodada."
             );
         }
 
@@ -387,17 +387,25 @@ int main(
                 .parent_path();
 
 
+        std::filesystem::path diretorio_rodada =
+            std::filesystem::absolute(
+                argv[1]
+            ).lexically_normal();
+
+
         std::filesystem::path diretorio_entradas =
-            diretorio_projeto /
+            diretorio_rodada /
             "input";
 
 
         std::filesystem::path diretorio_resultados =
-            diretorio_projeto /
+            diretorio_rodada /
             "results" /
             "benchmarks";
 
 
+        // O arquivo principal de configuração continua sendo
+        // utilizado normalmente pelo projeto.
         std::filesystem::path arquivo_config =
             diretorio_projeto /
             "config" /
@@ -544,12 +552,20 @@ int main(
         arquivo.close();
 
 
+        std::filesystem::path caminho_exibicao =
+            diretorio_projeto.filename() /
+            std::filesystem::relative(
+                arquivo_resultados,
+                diretorio_projeto
+            );
+
+
         std::cout
             << "\n"
             << "Benchmark concluido."
             << "\n"
             << "Resultados salvos em: "
-            << arquivo_resultados
+            << caminho_exibicao
             << "\n";
 
 

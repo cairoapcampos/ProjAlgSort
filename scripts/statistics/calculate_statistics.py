@@ -9,16 +9,38 @@ import pandas as pd
 # ============================================================
 
 diretorio_atual = Path(__file__).resolve().parent
-diretorio_projeto = diretorio_atual.parent.parent
+
+# O arquivo está em scripts/statistics/, por isso são necessários
+# dois níveis acima de scripts/ para chegar à raiz do projeto.
+diretorio_projeto = (
+    diretorio_atual
+    .parent
+    .parent
+)
+
+
+# A pasta da rodada é informada pelo play.sh.
+if len(sys.argv) != 3:
+
+    raise RuntimeError(
+        "Informe a implementação e o diretório da rodada."
+    )
+
+
+diretorio_rodada = Path(
+    sys.argv[2]
+).resolve()
+
 
 diretorio_benchmarks = (
-    diretorio_projeto /
+    diretorio_rodada /
     "results" /
     "benchmarks"
 )
 
+
 diretorio_summaries = (
-    diretorio_projeto /
+    diretorio_rodada /
     "results" /
     "summaries"
 )
@@ -27,14 +49,6 @@ diretorio_summaries = (
 # ============================================================
 # Implementação analisada
 # ============================================================
-
-if len(sys.argv) != 2:
-
-    raise RuntimeError(
-        "Informe a implementação: "
-        "python, cpp ou pycpp."
-    )
-
 
 implementacao = sys.argv[1].lower()
 
@@ -142,7 +156,15 @@ print(
     f"Análise do {rotulo} concluída."
 )
 
+# Exibe o caminho a partir da pasta raiz do projeto.
+caminho_exibicao = (
+    Path(diretorio_projeto.name) /
+    arquivo_saida.relative_to(
+        diretorio_projeto
+    )
+)
+
 print(
     "Resumo salvo em:",
-    arquivo_saida
+    caminho_exibicao
 )

@@ -1,6 +1,7 @@
 import csv
 import json
 import random
+import sys
 from pathlib import Path
 
 
@@ -9,12 +10,45 @@ from pathlib import Path
 # ============================================================
 
 # Diretório onde este arquivo está localizado.
-diretorio_entrada = Path(__file__).resolve().parent
+diretorio_atual = Path(__file__).resolve().parent
 
 # Diretório raiz do projeto.
-diretorio_projeto = diretorio_entrada.parent
+# O arquivo está em scripts/input/, por isso são necessários
+# dois níveis acima para chegar à raiz.
+diretorio_projeto = (
+    diretorio_atual
+    .parent
+    .parent
+)
 
-# Arquivo de configuração do experimento.
+# A pasta da rodada é informada pelo play.sh.
+if len(sys.argv) != 2:
+
+    raise RuntimeError(
+        "Informe o diretório da rodada."
+    )
+
+
+diretorio_rodada = Path(
+    sys.argv[1]
+).resolve()
+
+
+# As entradas desta execução são gravadas dentro da rodada.
+diretorio_entradas = (
+    diretorio_rodada /
+    "input"
+)
+
+
+diretorio_entradas.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+
+# O arquivo principal de configuração continua sendo utilizado
+# normalmente pelo projeto.
 arquivo_config = (
     diretorio_projeto /
     "config" /
@@ -57,7 +91,7 @@ semente_aleatoria = configuracao[
 def salvar_entrada(nome_arquivo, A):
 
     caminho = (
-        diretorio_entrada /
+        diretorio_entradas /
         nome_arquivo
     )
 
@@ -212,4 +246,17 @@ for n in tamanhos:
 
 print(
     "Entradas geradas com sucesso."
+)
+
+# Exibe o caminho a partir da pasta raiz do projeto.
+caminho_exibicao = (
+    Path(diretorio_projeto.name) /
+    diretorio_entradas.relative_to(
+        diretorio_projeto
+    )
+)
+
+print(
+    "Arquivos salvos em:",
+    caminho_exibicao
 )

@@ -154,24 +154,85 @@ A entrada `bit_reversal` utiliza a inversão dos bits dos índices para definir 
 
 ---
 
-## 4. Gerar as entradas
+## 4. Organização das rodadas
 
-As entradas são geradas de acordo com os parâmetros definidos em:
+Os resultados de cada execução são isolados em uma pasta própria dentro de:
 
 ```text
-config/config.json
+rounds/
 ```
+
+O `play.sh` cria automaticamente a próxima rodada disponível:
+
+```text
+rounds/round_001/
+rounds/round_002/
+rounds/round_003/
+...
+```
+
+A pasta da rodada é criada no início da execução. Se uma etapa falhar ou o processo for interrompido, a pasta parcial permanece e conta na numeração; uma execução posterior cria outra rodada, sem retomar nem remover a anterior.
+
+Cada rodada possui a estrutura:
+
+```text
+rounds/round_XXX/
+├── config/
+│   └── config.json
+├── input/
+├── results/
+│   ├── benchmarks/
+│   └── summaries/
+├── tables/
+└── graphs/
+```
+
+A cópia de `config.json` armazenada dentro da rodada serve apenas para documentar os parâmetros usados naquela execução.
+
+A forma recomendada de executar o experimento completo é:
+
+```bash
+./play.sh
+```
+
+Nesse caso, toda a estrutura da rodada é criada automaticamente.
+
+Para executar as etapas manualmente, primeiro crie a estrutura da rodada. No exemplo abaixo será utilizada `round_001`:
+
+```bash
+mkdir -p \
+    rounds/round_001/config \
+    rounds/round_001/input \
+    rounds/round_001/results/benchmarks \
+    rounds/round_001/results/summaries \
+    rounds/round_001/tables \
+    rounds/round_001/graphs
+```
+
+Em seguida, copie a configuração atual para a rodada:
+
+```bash
+cp config/config.json rounds/round_001/config/config.json
+```
+
+Os exemplos manuais das próximas seções usam `rounds/round_001`. Se outra rodada estiver sendo utilizada, substitua esse caminho pelo diretório correspondente.
+
+---
+
+## 5. Gerar as entradas
+
+As entradas são geradas de acordo com a configuração descrita na seção **3.1 Configuração do experimento**.
 
 Para gerar os arquivos:
 
 ```bash
-python input/generate_inputs.py
+python scripts/input/generate_inputs.py rounds/round_001
 ```
 
 Os arquivos serão armazenados em:
 
 ```text
-input/
+rounds/round_001/input/
 ```
 
 Para cada tamanho configurado, são geradas as entradas indicadas em `tipos_entrada`.
@@ -191,64 +252,63 @@ As mesmas entradas devem ser reutilizadas pelas versões Python, PyCpp e Cpp.
 
 ---
 
-# 5. Experimento em Python
+# 6. Experimento em Python
 
-## 5.1 Executar o benchmark
+## 6.1 Executar o benchmark
 
 ```bash
-python language/python/benchmark_python.py
+python language/python/benchmark_python.py rounds/round_001
 ```
 
-O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
 
 O arquivo gerado será:
 
 ```text
-results/benchmarks/benchmark_results_python.csv
+rounds/round_001/results/benchmarks/benchmark_results_python.csv
 ```
 
 ---
 
-## 5.2 Calcular média e desvio padrão
+## 6.2 Calcular média e desvio padrão
 
 Os scripts de análise são compartilhados entre Python, Cpp e PyCpp. A implementação desejada é informada como argumento.
 
 ```bash
-python analysis/statistics/calculate_statistics.py python
+python scripts/statistics/calculate_statistics.py python rounds/round_001
 ```
 
 Será gerado:
 
 ```text
-results/summaries/summary_python.csv
+rounds/round_001/results/summaries/summary_python.csv
 ```
 
 ---
 
-## 5.3 Gerar as tabelas
+## 6.3 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables.py python
+python scripts/tables/generate_tables.py python rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-tables/python/
+rounds/round_001/tables/python/
 ```
 
 ---
 
-## 5.4 Gerar os gráficos
+## 6.4 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs.py python
+python scripts/graphs/generate_graphs.py python rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-graphs/python/
+rounds/round_001/graphs/python/
 ```
 
 São geradas duas figuras para a implementação:
@@ -262,9 +322,9 @@ A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmi
 
 ---
 
-# 6. Experimento em C++
+# 7. Experimento em C++
 
-## 6.1 Compilar
+## 7.1 Compilar
 
 A versão C++ utiliza o padrão C++17 e otimização `-O3`.
 
@@ -281,60 +341,59 @@ Não é utilizado `-march=native`, mantendo maior portabilidade entre máquinas.
 
 ---
 
-## 6.2 Executar o benchmark
+## 7.2 Executar o benchmark
 
 ```bash
-./language/cpp/benchmark_cpp
+./language/cpp/benchmark_cpp rounds/round_001
 ```
 
-O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
 
 Será gerado:
 
 ```text
-results/benchmarks/benchmark_results_cpp.csv
+rounds/round_001/results/benchmarks/benchmark_results_cpp.csv
 ```
 
 ---
 
-## 6.3 Calcular média e desvio padrão
+## 7.3 Calcular média e desvio padrão
 
 ```bash
-python analysis/statistics/calculate_statistics.py cpp
+python scripts/statistics/calculate_statistics.py cpp rounds/round_001
 ```
 
 Será gerado:
 
 ```text
-results/summaries/summary_cpp.csv
+rounds/round_001/results/summaries/summary_cpp.csv
 ```
 
 ---
 
-## 6.4 Gerar as tabelas
+## 7.4 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables.py cpp
+python scripts/tables/generate_tables.py cpp rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-tables/cpp/
+rounds/round_001/tables/cpp/
 ```
 
 ---
 
-## 6.5 Gerar os gráficos
+## 7.5 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs.py cpp
+python scripts/graphs/generate_graphs.py cpp rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-graphs/cpp/
+rounds/round_001/graphs/cpp/
 ```
 
 São geradas duas figuras para a implementação:
@@ -348,7 +407,7 @@ A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmi
 
 ---
 
-# 7. Experimento Python com C++ e nanobind
+# 8. Experimento Python com C++ e nanobind
 
 A versão PyCpp utiliza as mesmas implementações presentes em:
 
@@ -373,7 +432,7 @@ sorting_algorithms_binding
 
 ---
 
-## 7.1 Limpar uma compilação anterior
+## 8.1 Limpar uma compilação anterior
 
 Antes de recompilar:
 
@@ -389,7 +448,7 @@ rm -f language/pycpp/sorting_algorithms_binding*.so
 
 ---
 
-## 7.2 Configurar o projeto com CMake
+## 8.2 Configurar o projeto com CMake
 
 Com o ambiente virtual ativado:
 
@@ -406,7 +465,7 @@ O CMake deve encontrar o Python pertencente ao ambiente virtual.
 
 ---
 
-## 7.3 Compilar a biblioteca
+## 8.3 Compilar a biblioteca
 
 ```bash
 cmake --build language/pycpp/build -j$(nproc)
@@ -443,62 +502,61 @@ NB_MODULE(sorting_algorithms_binding, m)
 
 ---
 
-## 7.4 Executar o benchmark PyCpp
+## 8.4 Executar o benchmark PyCpp
 
 Na versão PyCpp, o tempo medido inclui a chamada ao módulo C++ e as conversões de dados entre a lista Python e o `std::vector<int>` utilizado pela implementação C++.
 
 ```bash
-python language/pycpp/benchmark_pycpp.py
+python language/pycpp/benchmark_pycpp.py rounds/round_001
 ```
 
-O benchmark executa somente os algoritmos presentes na seção `algoritmos` de `config/config.json`.
 
 Será gerado:
 
 ```text
-results/benchmarks/benchmark_results_pycpp.csv
+rounds/round_001/results/benchmarks/benchmark_results_pycpp.csv
 ```
 
 ---
 
-## 7.5 Calcular média e desvio padrão
+## 8.5 Calcular média e desvio padrão
 
 ```bash
-python analysis/statistics/calculate_statistics.py pycpp
+python scripts/statistics/calculate_statistics.py pycpp rounds/round_001
 ```
 
 Será gerado:
 
 ```text
-results/summaries/summary_pycpp.csv
+rounds/round_001/results/summaries/summary_pycpp.csv
 ```
 
 ---
 
-## 7.6 Gerar as tabelas
+## 8.6 Gerar as tabelas
 
 ```bash
-python analysis/tables/generate_tables.py pycpp
+python scripts/tables/generate_tables.py pycpp rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-tables/pycpp/
+rounds/round_001/tables/pycpp/
 ```
 
 ---
 
-## 7.7 Gerar os gráficos
+## 8.7 Gerar os gráficos
 
 ```bash
-python analysis/graphs/generate_graphs.py pycpp
+python scripts/graphs/generate_graphs.py pycpp rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-graphs/pycpp/
+rounds/round_001/graphs/pycpp/
 ```
 
 São geradas duas figuras para a implementação:
@@ -512,20 +570,20 @@ A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmi
 
 ---
 
-## 7.8 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
+## 8.8 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
 ```text
-results/summaries/summary_python.csv
-results/summaries/summary_pycpp.csv
-results/summaries/summary_cpp.csv
+rounds/round_001/results/summaries/summary_python.csv
+rounds/round_001/results/summaries/summary_pycpp.csv
+rounds/round_001/results/summaries/summary_cpp.csv
 ```
 
 execute:
 
 ```bash
-python analysis/tables/generate_comparison_tables.py
+python scripts/tables/generate_comparison_tables.py rounds/round_001
 ```
 
 O script compara diretamente as três formas de implementação:
@@ -542,7 +600,7 @@ Para cada algoritmo e tipo de entrada, é gerada uma tabela contendo:
 - tempo médio de execução;
 - desvio padrão.
 
-Os algoritmos considerados são os presentes em `algoritmos`, e os tipos de entrada são os presentes em `tipos_entrada`, ambos definidos em `config/config.json`.
+São considerados os algoritmos e os tipos de entrada definidos na configuração do experimento.
 
 A quantidade de tabelas comparativas corresponde a:
 
@@ -555,7 +613,7 @@ Com os três algoritmos e os quatro tipos de entrada da configuração apresenta
 As tabelas são organizadas em uma subpasta para cada algoritmo:
 
 ```text
-tables/comparison/
+rounds/round_001/tables/comparison/
 ├── radix_sort/
 │   ├── comparison_table_radix_sort_crescente.png
 │   ├── comparison_table_radix_sort_decrescente.png
@@ -579,20 +637,20 @@ Essas tabelas permitem comparar diretamente os resultados de Python puro, Python
 
 ---
 
-## 7.9 Gerar os gráficos comparativos entre Python, PyCpp e Cpp
+## 8.9 Gerar os gráficos comparativos entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
 ```text
-results/summaries/summary_python.csv
-results/summaries/summary_pycpp.csv
-results/summaries/summary_cpp.csv
+rounds/round_001/results/summaries/summary_python.csv
+rounds/round_001/results/summaries/summary_pycpp.csv
+rounds/round_001/results/summaries/summary_cpp.csv
 ```
 
 execute:
 
 ```bash
-python analysis/graphs/generate_comparison_graphs.py
+python scripts/graphs/generate_comparison_graphs.py rounds/round_001
 ```
 
 O script compara diretamente as três formas de implementação:
@@ -610,7 +668,7 @@ Para cada algoritmo configurado são geradas duas figuras:
 
 Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas de `Python`, `PyCpp` e `Cpp`, utilizando o tempo médio de execução. O desvio padrão não é exibido nos gráficos comparativos.
 
-Os algoritmos considerados são os presentes em `algoritmos`, e os tipos de entrada são os presentes em `tipos_entrada`, ambos definidos em `config/config.json`.
+São considerados os algoritmos e os tipos de entrada definidos na configuração do experimento.
 
 A quantidade de figuras comparativas corresponde a:
 
@@ -623,7 +681,7 @@ Com os três algoritmos da configuração atual, são geradas 6 figuras comparat
 Os gráficos também são organizados em uma subpasta para cada algoritmo:
 
 ```text
-graphs/comparison/
+rounds/round_001/graphs/comparison/
 ├── radix_sort/
 │   ├── comparison_implementations_radix_sort_normal.png
 │   └── comparison_implementations_radix_sort_log.png
@@ -641,12 +699,12 @@ Esses gráficos permitem comparar diretamente o desempenho de Python puro, Pytho
 
 ---
 
-# 8. Arquivos de resultados
+# 9. Arquivos de resultados
 
-Após executar os três experimentos, a pasta `results/` deverá conter:
+Após executar os três experimentos, a pasta de resultados da rodada deverá conter:
 
 ```text
-results/
+rounds/round_001/results/
 ├── benchmarks/
 │   ├── benchmark_results_python.csv
 │   ├── benchmark_results_cpp.csv

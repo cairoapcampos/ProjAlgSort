@@ -32,9 +32,6 @@ O objetivo é observar:
 
 ```text
 ProjAlgSort/
-├── .venv/
-├── requirements.txt
-│
 ├── config/
 │   └── config.json
 │
@@ -45,10 +42,6 @@ ProjAlgSort/
 │   ├── guide.md
 │   ├── extending.md
 │   └── commands.md
-│
-├── input/
-│   ├── generate_inputs.py
-│   └── *.csv
 │
 ├── language/
 │   ├── python/
@@ -67,85 +60,58 @@ ProjAlgSort/
 │       ├── benchmark_pycpp.py
 │       └── sorting_algorithms_binding.so
 │
-├── analysis/
+├── rounds/
+│   └── round_XXX/
+│       ├── config/
+│       │   └── config.json
+│       ├── input/
+│       │   └── *.csv
+│       ├── results/
+│       │   ├── benchmarks/
+│       │   │   └── benchmark_results_*.csv
+│       │   └── summaries/
+│       │       └── summary_*.csv
+│       ├── tables/
+│       │   ├── python/
+│       │   ├── cpp/
+│       │   ├── pycpp/
+│       │   └── comparison/
+│       └── graphs/
+│           ├── python/
+│           ├── cpp/
+│           ├── pycpp/
+│           └── comparison/
+│
+├── scripts/
+│   ├── input/
+│   │   └── generate_inputs.py
 │   ├── statistics/
 │   │   └── calculate_statistics.py
-│   │
 │   ├── tables/
 │   │   ├── generate_tables.py
 │   │   └── generate_comparison_tables.py
-│   │
 │   └── graphs/
 │       ├── generate_graphs.py
 │       └── generate_comparison_graphs.py
 │
-├── results/
-│   ├── benchmarks/
-│   │   ├── benchmark_results_python.csv
-│   │   ├── benchmark_results_cpp.csv
-│   │   └── benchmark_results_pycpp.csv
-│   │
-│   └── summaries/
-│       ├── summary_python.csv
-│       ├── summary_cpp.csv
-│       └── summary_pycpp.csv
-│
-├── graphs/
-│   ├── python/
-│   │   ├── comparison_python_normal.png
-│   │   └── comparison_python_log.png
-│   ├── cpp/
-│   │   ├── comparison_cpp_normal.png
-│   │   └── comparison_cpp_log.png
-│   ├── pycpp/
-│   │   ├── comparison_pycpp_normal.png
-│   │   └── comparison_pycpp_log.png
-│   └── comparison/
-│       ├── radix_sort/
-│       │   ├── comparison_implementations_radix_sort_normal.png
-│       │   └── comparison_implementations_radix_sort_log.png
-│       ├── heap_sort/
-│       │   ├── comparison_implementations_heap_sort_normal.png
-│       │   └── comparison_implementations_heap_sort_log.png
-│       └── shell_sort/
-│           ├── comparison_implementations_shell_sort_normal.png
-│           └── comparison_implementations_shell_sort_log.png
-│
-│   # Organização dos gráficos:
-│   # python/     → comparação dos algoritmos em Python puro
-│   # cpp/        → comparação dos algoritmos em C++ puro
-│   # pycpp/      → comparação dos algoritmos via nanobind
-│   # comparison/ → comparação Python × PyCpp × Cpp, separada por algoritmo
-│
-├── tables/
-│   ├── python/
-│   │   └── table_python_*.png
-│   ├── cpp/
-│   │   └── table_cpp_*.png
-│   ├── pycpp/
-│   │   └── table_pycpp_*.png
-│   └── comparison/
-│       ├── radix_sort/
-│       │   └── comparison_table_radix_sort_*.png
-│       ├── heap_sort/
-│       │   └── comparison_table_heap_sort_*.png
-│       └── shell_sort/
-│           └── comparison_table_shell_sort_*.png
-│
 ├── play.sh
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
----
+A pasta `rounds/` concentra as execuções do experimento. Ao iniciar o `play.sh`, é criada a próxima pasta de rodada numerada disponível, como `round_001`, `round_002` e assim por diante. Se uma etapa falhar ou a execução for interrompida, a pasta parcial permanece e ocupa esse número; uma execução posterior cria outra rodada, sem retomar ou remover a anterior.
 
-## 2.1 Organização dos scripts de análise
+Cada rodada mantém seus próprios arquivos de entrada, resultados, tabelas e gráficos. Também é armazenada uma cópia de `config/config.json` em `rounds/round_XXX/config/config.json` para documentar a configuração utilizada naquela execução. Os scripts continuam usando `config/config.json` como configuração operacional.
 
-Os scripts da pasta `analysis/` são separados por função:
+### 2.1 Organização dos scripts
+
+Os scripts auxiliares ficam concentrados em `scripts/` e são separados por função:
 
 ```text
-analysis/statistics/ → cálculo de média e desvio padrão
-analysis/tables/     → geração das tabelas individuais e comparativas
-analysis/graphs/     → geração dos gráficos individuais e comparativos
+scripts/input/       → geração das entradas
+scripts/statistics/  → cálculo de média e desvio padrão
+scripts/tables/      → geração das tabelas individuais e comparativas
+scripts/graphs/      → geração dos gráficos individuais e comparativos
 ```
 
 Os scripts `calculate_statistics.py`, `generate_tables.py` e `generate_graphs.py` são reutilizados pelas três implementações. A implementação analisada é informada por parâmetro: `python`, `cpp` ou `pycpp`.
@@ -164,7 +130,7 @@ Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, o
 
 Na configuração atual são utilizados os tamanhos `1024`, `4096`, `16384` e `32768`, com entradas `crescente`, `decrescente`, `aleatoria` e `bit_reversal`. Como a geração `bit_reversal` utilizada pelo projeto trabalha com inversão dos bits dos índices, os tamanhos dessa configuração são potências de 2.
 
-O ambiente virtual, a instalação de dependências e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
+O ambiente virtual, a instalação de dependências, a criação de uma nova rodada e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
 
 ```bash
 chmod +x play.sh
@@ -173,7 +139,7 @@ chmod +x play.sh
 ./play.sh
 ```
 
-Para instruções detalhadas de cada etapa (requisitos, criação do `.venv`, compilação do C++, build do módulo PyCpp com CMake/nanobind, comandos individuais e arquivos gerados), veja o [guia de execução](docs/guide.md).
+Para instruções detalhadas de cada etapa (requisitos, criação do `.venv`, organização das rodadas, compilação do C++, build do módulo PyCpp com CMake/nanobind, comandos individuais e arquivos gerados), veja o [guia de execução](docs/guide.md).
 
 ---
 

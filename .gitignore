@@ -29,33 +29,6 @@ _deps/
 *.swp
 .DS_Store
 
-# Generated outputs (keep folder structure, ignore generated files)
-results/*
-!results/*/
-results/*/*
-!results/*/.gitkeep
-
-tables/*
-!tables/*/
-tables/*/*
-!tables/*/.gitkeep
-
-graphs/*
-!graphs/*/
-graphs/*/*
-!graphs/*/.gitkeep
-graphs/comparison/**
-!graphs/comparison/
-!graphs/comparison/*/
-!graphs/comparison/.gitkeep
-!graphs/comparison/*/.gitkeep
-
-tables/comparison/**
-!tables/comparison/
-!tables/comparison/*/
-!tables/comparison/.gitkeep
-!tables/comparison/*/.gitkeep
-
-# Only the input generator script is versioned, not the generated CSVs.
-input/*
-!input/generate_inputs.py
+# Preserve the rounds directory, but ignore generated round contents.
+/rounds/**
+!/rounds/.gitkeep

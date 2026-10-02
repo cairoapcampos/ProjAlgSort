@@ -13,6 +13,10 @@ set -e
 # não esteja atualmente na raiz do projeto.
 DIRETORIO_PROJETO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Nome da pasta raiz do projeto, utilizado somente na exibição
+# de caminhos para o usuário.
+NOME_PROJETO="$(basename "$DIRETORIO_PROJETO")"
+
 # Entra na raiz do projeto.
 cd "$DIRETORIO_PROJETO"
 
@@ -92,6 +96,86 @@ PY
 
 
 # ============================================================
+# Criar nova rodada
+# ============================================================
+
+DIRETORIO_ROUNDS="rounds"
+
+mkdir -p "$DIRETORIO_ROUNDS"
+
+
+# Descobre o próximo número de rodada.
+PROXIMA_RODADA=1
+
+
+for DIRETORIO_RODADA_EXISTENTE in "$DIRETORIO_ROUNDS"/round_*; do
+
+    if [ ! -d "$DIRETORIO_RODADA_EXISTENTE" ]; then
+        continue
+    fi
+
+
+    NOME_RODADA_EXISTENTE="$(
+        basename "$DIRETORIO_RODADA_EXISTENTE"
+    )"
+
+
+    NUMERO_RODADA="${NOME_RODADA_EXISTENTE#round_}"
+
+
+    if [[ "$NUMERO_RODADA" =~ ^[0-9]+$ ]]; then
+
+        NUMERO_RODADA=$((10#$NUMERO_RODADA))
+
+
+        if [ "$NUMERO_RODADA" -ge "$PROXIMA_RODADA" ]; then
+
+            PROXIMA_RODADA=$((NUMERO_RODADA + 1))
+
+        fi
+
+    fi
+
+done
+
+
+printf -v NOME_RODADA \
+    "round_%03d" \
+    "$PROXIMA_RODADA"
+
+
+DIRETORIO_RODADA="$DIRETORIO_ROUNDS/$NOME_RODADA"
+
+
+# Cria a estrutura básica da rodada.
+mkdir -p \
+    "$DIRETORIO_RODADA/config" \
+    "$DIRETORIO_RODADA/input" \
+    "$DIRETORIO_RODADA/results/benchmarks" \
+    "$DIRETORIO_RODADA/results/summaries" \
+    "$DIRETORIO_RODADA/tables" \
+    "$DIRETORIO_RODADA/graphs"
+
+
+# Copia a configuração existente no início da execução apenas
+# para documentação da rodada. Os scripts continuam utilizando
+# config/config.json como configuração operacional.
+cp \
+    config/config.json \
+    "$DIRETORIO_RODADA/config/config.json"
+
+
+echo
+echo "============================================"
+echo "Rodada criada"
+echo "============================================"
+echo
+echo "Rodada: $NOME_RODADA"
+echo "Diretório: $NOME_PROJETO/$DIRETORIO_RODADA"
+echo
+
+
+# ============================================================
 # Gerar entradas
 # ============================================================
 
@@ -101,10 +185,10 @@ echo "Gerando entradas"
 echo "============================================"
 echo
 
-python input/generate_inputs.py
+python scripts/input/generate_inputs.py "$DIRETORIO_RODADA"
 
 echo
-ls -1 input | grep csv
+ls -1 "$DIRETORIO_RODADA/input" | grep csv
 echo
 
 # ============================================================
@@ -124,24 +208,24 @@ echo
 
 
 # Executa os benchmarks em Python puro.
-python language/python/benchmark_python.py
+python language/python/benchmark_python.py "$DIRETORIO_RODADA"
 
 echo
 echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
+python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera as tabelas da implementação Python.
-python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
+python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera os gráficos da implementação Python.
-python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
+python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -167,24 +251,24 @@ echo
 
 
 # Executa o benchmark em C++ puro.
-./language/cpp/benchmark_cpp
+./language/cpp/benchmark_cpp "$DIRETORIO_RODADA"
 
 echo
 echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
+python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera as tabelas da implementação C++.
-python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
+python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera os gráficos da implementação C++.
-python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
+python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -235,24 +319,24 @@ echo
 
 
 # Executa o benchmark Python utilizando a biblioteca C++.
-python language/pycpp/benchmark_pycpp.py
+python language/pycpp/benchmark_pycpp.py "$DIRETORIO_RODADA"
 
 echo
 echo "Iniciando cálculos de média e de desvio padrão"
 echo
 
 # Calcula média e desvio padrão dos resultados.
-python analysis/statistics/calculate_statistics.py "$IMPLEMENTACAO"
+python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera as tabelas da implementação PyCpp.
-python analysis/tables/generate_tables.py "$IMPLEMENTACAO"
+python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
 # Gera os gráficos da implementação PyCpp.
-python analysis/graphs/generate_graphs.py "$IMPLEMENTACAO"
+python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -266,12 +350,12 @@ echo "============================================"
 echo
 
 # Gera as tabelas comparativas das três implementações.
-python analysis/tables/generate_comparison_tables.py
+python scripts/tables/generate_comparison_tables.py "$DIRETORIO_RODADA"
 
 echo
 
 # Gera os gráficos comparativos das três implementações.
-python analysis/graphs/generate_comparison_graphs.py
+python scripts/graphs/generate_comparison_graphs.py "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -281,4 +365,5 @@ python analysis/graphs/generate_comparison_graphs.py
 echo
 echo "============================================"
 echo "Experimento concluído com sucesso."
+echo "Rodada: $NOME_RODADA"
 echo "============================================"
