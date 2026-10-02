@@ -168,6 +168,8 @@ O ambiente virtual, a instalação de dependências e a execução completa do e
 
 ```bash
 chmod +x play.sh
+```
+```bash
 ./play.sh
 ```
 
