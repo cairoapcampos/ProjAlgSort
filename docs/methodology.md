@@ -12,10 +12,10 @@ São utilizados quatro tipos de entrada:
 Os tamanhos utilizados são:
 
 ```text
-1.024
-4.096
-16.384
-32.768
+2¹0 = 1.024
+2¹2 = 4.096
+2¹4 = 16.384
+2¹5 = 32.768
 ```
 
 As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada com a semente fixa `42`, garantindo reprodutibilidade.
