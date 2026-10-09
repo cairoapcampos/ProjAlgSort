@@ -11,13 +11,10 @@ São utilizados quatro tipos de entrada:
 
 Os tamanhos utilizados são:
 
-2<sup>10</sup> = 1.024
-
-2<sup>12</sup> = 4.096
-
-2<sup>14</sup> = 16.384
-
-2<sup>15</sup> = 32.768
+- 2<sup>10</sup> = 1.024;
+- 2<sup>12</sup> = 4.096;
+- 2<sup>14</sup> = 16.384;
+- 2<sup>15</sup> = 32.768.
 
 As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada com a semente fixa `42`, garantindo reprodutibilidade.
 
