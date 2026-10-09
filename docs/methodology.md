@@ -18,7 +18,28 @@ Os tamanhos utilizados são:
 
 As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada com a semente fixa `42`, garantindo reprodutibilidade.
 
-Na entrada bit-reversal, a ordem é obtida pela inversão dos bits dos índices. A implementação utilizada exige que o tamanho da entrada seja uma potência de 2. Por esse motivo, os quatro tamanhos atuais foram escolhidos como potências de 2.
+### Entrada bit-reversal
+
+Na entrada `bit_reversal`, cada posição da sequência é associada ao índice obtido ao inverter os bits de sua posição original. Se o tamanho for `n = 2^p`, cada índice entre `0` e `n - 1` é representado com exatamente `p` bits. O índice invertido determina o valor colocado naquela posição; como as entradas do projeto usam os valores de `1` até `n`, soma-se `1` ao índice invertido.
+
+Por exemplo, para `n = 8`, os índices são representados com três bits. A tabela mostra a posição percorrida pelo gerador, sua representação binária, os bits invertidos e o valor acrescentado à sequência:
+
+| Posição `i` | Bits de `i` | Bits invertidos | Valor gerado |
+|---:|:---:|:---:|---:|
+| 0 | `000` | `000` | 1 |
+| 1 | `001` | `100` | 5 |
+| 2 | `010` | `010` | 3 |
+| 3 | `011` | `110` | 7 |
+| 4 | `100` | `001` | 2 |
+| 5 | `101` | `101` | 6 |
+| 6 | `110` | `011` | 4 |
+| 7 | `111` | `111` | 8 |
+
+Assim, a entrada gerada para esse exemplo é `[1, 5, 3, 7, 2, 6, 4, 8]`. Nos tamanhos utilizados pelo projeto, essa inversão produz uma permutação que não é crescente nem decrescente, distribuindo índices de diferentes regiões do intervalo ao longo da sequência.
+
+A construção clássica exige que `n` seja uma potência de 2. Nesse caso, inverter os `p` bits de qualquer índice produz outro índice válido entre `0` e `n - 1`, de modo que cada valor aparece exatamente uma vez. Para tamanhos que não são potências de 2, a inversão usando o número mínimo de bits pode produzir índices fora desse intervalo; seria necessário definir uma regra diferente para adaptar a permutação. Essa restrição pertence à geração da entrada `bit_reversal`, não aos algoritmos de ordenação, que podem ordenar vetores de qualquer tamanho.
+
+Por esse motivo, os quatro tamanhos atuais foram escolhidos como potências de 2.
 
 Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
