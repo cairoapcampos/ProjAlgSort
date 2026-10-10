@@ -16,30 +16,34 @@ Os tamanhos utilizados são:
 - 2<sup>14</sup> = 16.384;
 - 2<sup>15</sup> = 32.768.
 
-As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada com a semente fixa `42`, garantindo reprodutibilidade.
+As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada usando a semente `42`, definida em `config/config.json`. Esse número não tem significado especial no Python. Ele é apenas um valor inteiro escolhido para inicializar o gerador pseudoaleatório. Qualquer outro inteiro poderia ser usado. O importante é manter a semente fixa para reproduzir o mesmo embaralhamento nos experimentos realizados.
 
 ### Entrada bit-reversal
 
-Na entrada `bit_reversal`, cada posição da sequência é associada ao índice obtido ao inverter os bits de sua posição original. Se o tamanho for `n = 2^p`, cada índice entre `0` e `n - 1` é representado com exatamente `p` bits. O índice invertido determina o valor colocado naquela posição; como as entradas do projeto usam os valores de `1` até `n`, soma-se `1` ao índice invertido.
+`Bit-reversal` significa “inversão dos bits”. É uma regra para reorganizar uma sequência: ela não sorteia os valores. Para gerar a entrada, o programa percorre os índices começando em zero e, para cada índice, faz o seguinte:
 
-Por exemplo, para `n = 8`, os índices são representados com três bits. A tabela mostra a posição percorrida pelo gerador, sua representação binária, os bits invertidos e o valor acrescentado à sequência:
+1. Escreve o índice em binário usando sempre a mesma quantidade de bits. Os zeros à esquerda são mantidos.
+2. Inverte a ordem desses bits.
+3. Interpreta os bits invertidos como um número decimal. Depois soma `1` para adaptar o índice, que começa em zero, aos valores usados nos arquivos do projeto, que vão de `1` até `n`.
 
-| Posição `i` | Bits de `i` | Bits invertidos | Valor gerado |
-|---:|:---:|:---:|---:|
-| 0 | `000` | `000` | 1 |
-| 1 | `001` | `100` | 5 |
-| 2 | `010` | `010` | 3 |
-| 3 | `011` | `110` | 7 |
-| 4 | `100` | `001` | 2 |
-| 5 | `101` | `101` | 6 |
-| 6 | `110` | `011` | 4 |
-| 7 | `111` | `111` | 8 |
+Por exemplo, o arquivo `bit_reversal_1024.csv` usa 10 bits para representar os índices de `0` a `1023`. A tabela acompanha os oito primeiros índices percorridos pelo gerador. Para o índice `1`, escreve-se `0000000001`; invertendo os bits, obtém-se `1000000000`, cujo valor decimal é `512`. Somando `1`, o valor gravado é `513`.
 
-Assim, a entrada gerada para esse exemplo é `[1, 5, 3, 7, 2, 6, 4, 8]`. Nos tamanhos utilizados pelo projeto, essa inversão produz uma permutação que não é crescente nem decrescente, distribuindo índices de diferentes regiões do intervalo ao longo da sequência.
+| Índice percorrido | Em binário (10 bits) | Bits invertidos | Decimal após inversão | Valor gravado (`decimal + 1`) |
+|---:|:---:|:---:|---:|---:|
+| 0 | `0000000000` | `0000000000` | 0 | 1 |
+| 1 | `0000000001` | `1000000000` | 512 | 513 |
+| 2 | `0000000010` | `0100000000` | 256 | 257 |
+| 3 | `0000000011` | `1100000000` | 768 | 769 |
+| 4 | `0000000100` | `0010000000` | 128 | 129 |
+| 5 | `0000000101` | `1010000000` | 640 | 641 |
+| 6 | `0000000110` | `0110000000` | 384 | 385 |
+| 7 | `0000000111` | `1110000000` | 896 | 897 |
 
-A construção clássica exige que `n` seja uma potência de 2. Nesse caso, inverter os `p` bits de qualquer índice produz outro índice válido entre `0` e `n - 1`, de modo que cada valor aparece exatamente uma vez. Para tamanhos que não são potências de 2, a inversão usando o número mínimo de bits pode produzir índices fora desse intervalo; seria necessário definir uma regra diferente para adaptar a permutação. Essa restrição pertence à geração da entrada `bit_reversal`, não aos algoritmos de ordenação, que podem ordenar vetores de qualquer tamanho.
+Portanto, os oito primeiros valores do arquivo são `[1, 513, 257, 769, 129, 641, 385, 897]`. O mesmo cálculo é aplicado aos demais índices e aos outros tamanhos configurados, usando a quantidade de bits necessária para cada tamanho.
 
-Por esse motivo, os quatro tamanhos atuais foram escolhidos como potências de 2.
+Essa ordem pode parecer aleatória por não ser crescente nem decrescente, mas é totalmente determinada pelo cálculo: com o mesmo tamanho, a sequência será sempre igual. A semente `42` não participa dessa geração, pois ela é usada somente para embaralhar a entrada `aleatoria`.
+
+O tamanho precisa ser uma potência de 2 para que todos os índices, escritos com a mesma quantidade de bits e invertidos, continuem no intervalo de `0` a `n - 1`. Assim, cada valor de `1` a `n` aparece exatamente uma vez. Os tamanhos atuais (`1024`, `4096`, `16384` e `32768`) atendem a esse requisito. Essa restrição é apenas da geração `bit_reversal`; os algoritmos de ordenação podem processar vetores de outros tamanhos.
 
 Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
@@ -94,6 +98,8 @@ são realizadas:
 
 A cópia da entrada é realizada antes da medição.
 
+Todos os tipos de entrada são carregados da mesma forma: os valores do arquivo CSV são lidos na ordem em que aparecem e armazenados em uma lista ou vetor. Antes de cada execução, o benchmark fornece ao algoritmo uma cópia dessa sequência, sem regenerar nem embaralhar os valores. Assim, `bit_reversal`, crescente, decrescente e aleatória diferem pela ordem registrada no arquivo, não pelo processo de leitura.
+
 A validação da ordenação é realizada depois da medição.
 
 Assim, o tempo registrado corresponde apenas à execução do algoritmo ou, no caso do PyCpp, à chamada ao módulo C++ incluindo a passagem entre Python e C++.
@@ -105,9 +111,11 @@ O resumo de cada experimento contém:
 - tempo médio de execução;
 - desvio padrão amostral.
 
-As tabelas utilizam essas duas estatísticas. Nos gráficos atuais, são representados apenas os tempos médios; o desvio padrão não é exibido nas curvas.
+As tabelas utilizam essas duas estatísticas. Nos gráficos atuais, são representados apenas os tempos médios. O desvio padrão não é exibido nas curvas.
 
-Para cada implementação são geradas duas figuras de comparação entre algoritmos: uma em escala normal e outra em escala logarítmica. Cada figura contém um subgráfico para cada tipo de entrada. Para a comparação entre implementações, são geradas duas figuras por algoritmo, também em escala normal e logarítmica, com um subgráfico para cada tipo de entrada.
+Para facilitar a análise, os resultados são apresentados sob duas perspectivas. Na primeira, cada tipo de implementação é analisada separadamente. As tabelas e os gráficos gerados comparam os algoritmos selecionados na configuração para cada tipo de entrada e tamanho. Nos gráficos, cada linha representa um algoritmo e cada subgráfico corresponde a um tipo de entrada.
+
+Na segunda perspectiva, cada algoritmo é analisado separadamente. Nela, as tabelas e os gráficos gerados comparam as implementações Python, C++ e PyCpp para cada tipo de entrada e tamanho. Nesse caso, cada linha do gráfico representa uma implementação. Para ambas as perspectivas, são geradas versões dos gráficos em escala normal e logarítmica.
 
 As três implementações são processadas pelo mesmo script de estatísticas e pelos mesmos scripts individuais de tabelas e gráficos localizados em `scripts/`, variando apenas o parâmetro que identifica `python`, `cpp` ou `pycpp`. Os scripts de tabelas e gráficos também utilizam a configuração do experimento para considerar somente os algoritmos e tipos de entrada selecionados. Isso mantém o procedimento de análise uniforme entre as três versões.
 

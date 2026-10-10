@@ -88,7 +88,9 @@ semente_aleatoria = configuracao[
 # Salvamento das entradas
 # ============================================================
 
+# Salva os valores da entrada em um arquivo CSV, um valor por linha.
 def salvar_entrada(nome_arquivo, A):
+
 
     caminho = (
         diretorio_entradas /
@@ -118,6 +120,7 @@ def salvar_entrada(nome_arquivo, A):
 # Entrada bit-reversal
 # ============================================================
 
+# Retorna se n é positivo e uma potência de 2.
 def eh_potencia_de_2(n):
 
     return (
@@ -126,6 +129,7 @@ def eh_potencia_de_2(n):
     )
 
 
+# Gera uma permutação bit-reversal com os valores de 1 até n.
 def gerar_bit_reversal(n):
 
     if not eh_potencia_de_2(n):
