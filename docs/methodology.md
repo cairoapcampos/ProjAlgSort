@@ -43,7 +43,7 @@ Portanto, os oito primeiros valores do arquivo são `[1, 513, 257, 769, 129, 641
 
 Essa ordem pode parecer aleatória por não ser crescente nem decrescente, mas é totalmente determinada pelo cálculo: com o mesmo tamanho, a sequência será sempre igual. A semente `42` não participa dessa geração, pois ela é usada somente para embaralhar a entrada `aleatoria`.
 
-O tamanho precisa ser uma potência de 2 para que todos os índices, escritos com a mesma quantidade de bits e invertidos, continuem no intervalo de `0` a `n - 1`. Assim, cada valor de `1` a `n` aparece exatamente uma vez. Os tamanhos atuais (`1024`, `4096`, `16384` e `32768`) atendem a esse requisito. Essa restrição é apenas da geração `bit_reversal`; os algoritmos de ordenação podem processar vetores de outros tamanhos.
+O tamanho precisa ser uma potência de 2 para que todos os índices, escritos com a mesma quantidade de bits e invertidos, continuem no intervalo de `0` a `n - 1`. Assim, cada valor de `1` a `n` aparece exatamente uma vez. Os tamanhos atuais (`1024`, `4096`, `16384` e `32768`) atendem a esse requisito. Essa restrição é apenas da geração `bit_reversal`, os algoritmos de ordenação podem processar vetores de outros tamanhos.
 
 Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
@@ -132,7 +132,7 @@ Os experimentos foram executados no ambiente de hardware e software descrito a s
 | Notebook | Lenovo IdeaPad 3 |
 | Processador | AMD Ryzen 7 5700U 1.8 GHz (8 núcleos / 16 threads) |
 | Memória RAM | 20 GB DDR4 3200 MHz (18,7 GB utilizável) |
-| Armazenamento | SSD Netac 2 TB SATA3 |
+| Armazenamento | SSD de 2 TB SATA3 |
 
 ### Software
 
