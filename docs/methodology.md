@@ -130,7 +130,7 @@ Os experimentos foram executados no ambiente de hardware e software descrito a s
 | Componente | Especificação |
 |---|---|
 | Notebook | Lenovo IdeaPad 3 |
-| Processador | AMD Ryzen 7 5700U 1.8 GHz (8 núcleos / 16 threads) |
+| Processador | AMD Ryzen 7 5700U de 1.8 GHz (8 núcleos / 16 threads) |
 | Memória RAM | 20 GB DDR4 3200 MHz (18,7 GB utilizável) |
 | Armazenamento | SSD de 2 TB SATA3 |
 
