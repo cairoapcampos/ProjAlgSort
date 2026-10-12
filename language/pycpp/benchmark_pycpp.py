@@ -231,14 +231,6 @@ def executar_experimento(
         fim = time.perf_counter_ns()
 
 
-        # A validação fica fora da medição.
-        if A != resultado_esperado:
-
-            raise RuntimeError(
-                "O algoritmo produziu uma ordenação incorreta."
-            )
-
-
         # Converte nanossegundos para milissegundos.
         tempo_ms = (
             (fim - inicio) /

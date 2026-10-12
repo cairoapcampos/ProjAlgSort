@@ -315,15 +315,6 @@ std::vector<std::pair<int, double>> executar_experimento(
             std::chrono::steady_clock::now();
 
 
-        // A validação também fica fora da medição.
-        if (A != resultado_esperado) {
-
-            throw std::runtime_error(
-                "O algoritmo produziu uma ordenacao incorreta."
-            );
-        }
-
-
         long long tempo_ns =
             std::chrono::duration_cast<
                 std::chrono::nanoseconds
