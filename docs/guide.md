@@ -110,7 +110,7 @@ Exemplo:
         "crescente",
         "decrescente",
         "aleatoria",
-        "bit_reversal"
+        "reversao_bit"
     ],
     "algoritmos": [
         {
@@ -150,7 +150,7 @@ O mesmo arquivo é utilizado pela geração das entradas, pelos três benchmarks
 
 Dessa forma, os principais parâmetros do experimento podem ser alterados em um único local.
 
-A entrada `bit_reversal` utiliza a inversão dos bits dos índices para definir a ordem dos valores. Na implementação atual de `generate_inputs.py`, esse tipo de entrada exige que `n` seja uma potência de 2. Por isso, os tamanhos atuais `1024`, `4096`, `16384` e `32768` atendem a essa restrição.
+A entrada Reversão de Bit (`reversao_bit`) utiliza a inversão dos bits dos índices para definir a ordem dos valores. Na implementação atual de `generate_inputs.py`, esse tipo de entrada exige que `n` seja uma potência de 2. Por isso, os tamanhos atuais `1024`, `4096`, `16384` e `32768` atendem a essa restrição.
 
 ---
 
@@ -242,11 +242,11 @@ Na configuração atual são gerados quatro tipos:
 - `crescente` — valores de `1` até `n`;
 - `decrescente` — valores de `n` até `1`;
 - `aleatoria` — os valores de `1` até `n` são embaralhados;
-- `bit_reversal` — a posição dos valores é definida pela inversão dos bits dos índices.
+- `reversao_bit` (Reversão de Bit) — a posição dos valores é definida pela inversão dos bits dos índices.
 
 As entradas aleatórias utilizam a semente definida em `semente_aleatoria`.
 
-A geração `bit_reversal` exige tamanhos que sejam potências de 2.
+A geração `reversao_bit` (Reversão de Bit) exige tamanhos que sejam potências de 2.
 
 As mesmas entradas devem ser reutilizadas pelas versões Python, PyCpp e Cpp.
 
@@ -618,17 +618,17 @@ rounds/round_001/tables/comparison/
 │   ├── comparison_table_radix_sort_crescente.png
 │   ├── comparison_table_radix_sort_decrescente.png
 │   ├── comparison_table_radix_sort_aleatoria.png
-│   └── comparison_table_radix_sort_bit_reversal.png
+│   └── comparison_table_radix_sort_reversao_bit.png
 ├── heap_sort/
 │   ├── comparison_table_heap_sort_crescente.png
 │   ├── comparison_table_heap_sort_decrescente.png
 │   ├── comparison_table_heap_sort_aleatoria.png
-│   └── comparison_table_heap_sort_bit_reversal.png
+│   └── comparison_table_heap_sort_reversao_bit.png
 └── shell_sort/
     ├── comparison_table_shell_sort_crescente.png
     ├── comparison_table_shell_sort_decrescente.png
     ├── comparison_table_shell_sort_aleatoria.png
-    └── comparison_table_shell_sort_bit_reversal.png
+    └── comparison_table_shell_sort_reversao_bit.png
 ```
 
 Cada subpasta reúne as tabelas referentes ao mesmo algoritmo para os diferentes tipos de entrada.

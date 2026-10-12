@@ -4,10 +4,10 @@
 
 São utilizados quatro tipos de entrada:
 
-- crescente;
-- decrescente;
-- aleatória;
-- bit-reversal.
+- Crescente;
+- Decrescente;
+- Aleatória;
+- Reversão de Bit.
 
 Os tamanhos utilizados são:
 
@@ -18,15 +18,15 @@ Os tamanhos utilizados são:
 
 As entradas crescente, decrescente e aleatória utilizam os valores inteiros de `1` até `n`. A entrada aleatória é embaralhada usando a semente `42`, definida em `config/config.json`. Esse número não tem significado especial no Python. Ele é apenas um valor inteiro escolhido para inicializar o gerador pseudoaleatório. Qualquer outro inteiro poderia ser usado. O importante é manter a semente fixa para reproduzir o mesmo embaralhamento nos experimentos realizados.
 
-### Entrada bit-reversal
+### Entrada Reversão de Bit
 
-`Bit-reversal` significa “inversão dos bits”. É uma regra para reorganizar uma sequência: ela não sorteia os valores. Para gerar a entrada, o programa percorre os índices começando em zero e, para cada índice, faz o seguinte:
+Reversão de Bit é uma regra para reorganizar uma sequência por inversão dos bits: ela não sorteia os valores. Para gerar a entrada, o programa percorre os índices começando em zero e, para cada índice, faz o seguinte:
 
 1. Escreve o índice em binário usando sempre a mesma quantidade de bits. Os zeros à esquerda são mantidos.
 2. Inverte a ordem desses bits.
 3. Interpreta os bits invertidos como um número decimal. Depois soma `1` para adaptar o índice, que começa em zero, aos valores usados nos arquivos do projeto, que vão de `1` até `n`.
 
-Por exemplo, o arquivo `bit_reversal_1024.csv` usa 10 bits para representar os índices de `0` a `1023`. A tabela acompanha os oito primeiros índices percorridos pelo gerador. Para o índice `1`, escreve-se `0000000001`; invertendo os bits, obtém-se `1000000000`, cujo valor decimal é `512`. Somando `1`, o valor gravado é `513`.
+Por exemplo, o arquivo `reversao_bit_1024.csv` usa 10 bits para representar os índices de `0` a `1023`. A tabela acompanha os oito primeiros índices percorridos pelo gerador. Para o índice `1`, escreve-se `0000000001`; invertendo os bits, obtém-se `1000000000`, cujo valor decimal é `512`. Somando `1`, o valor gravado é `513`.
 
 | Índice percorrido | Em binário (10 bits) | Bits invertidos | Decimal após inversão | Valor gravado (`decimal + 1`) |
 |---:|:---:|:---:|---:|---:|
@@ -43,7 +43,7 @@ Portanto, os oito primeiros valores do arquivo são `[1, 513, 257, 769, 129, 641
 
 Essa ordem pode parecer aleatória por não ser crescente nem decrescente, mas é totalmente determinada pelo cálculo: com o mesmo tamanho, a sequência será sempre igual. A semente `42` não participa dessa geração, pois ela é usada somente para embaralhar a entrada `aleatoria`.
 
-O tamanho precisa ser uma potência de 2 para que todos os índices, escritos com a mesma quantidade de bits e invertidos, continuem no intervalo de `0` a `n - 1`. Assim, cada valor de `1` a `n` aparece exatamente uma vez. Os tamanhos atuais (`1024`, `4096`, `16384` e `32768`) atendem a esse requisito. Essa restrição é apenas da geração `bit_reversal`, os algoritmos de ordenação podem processar vetores de outros tamanhos.
+O tamanho precisa ser uma potência de 2 para que todos os índices, escritos com a mesma quantidade de bits e invertidos, continuem no intervalo de `0` a `n - 1`. Assim, cada valor de `1` a `n` aparece exatamente uma vez. Os tamanhos atuais (`1024`, `4096`, `16384` e `32768`) atendem a esse requisito. Essa restrição é apenas da geração `reversao_bit`, os algoritmos de ordenação podem processar vetores de outros tamanhos.
 
 Os tamanhos, os tipos de entrada, os algoritmos participantes e a semente utilizada na geração das entradas são definidos em:
 
@@ -98,7 +98,7 @@ são realizadas:
 
 A cópia da entrada é realizada antes da medição.
 
-Todos os tipos de entrada são carregados da mesma forma: os valores do arquivo CSV são lidos na ordem em que aparecem e armazenados em uma lista ou vetor. Antes de cada execução, o benchmark fornece ao algoritmo uma cópia dessa sequência, sem regenerar nem embaralhar os valores. Assim, `bit_reversal`, crescente, decrescente e aleatória diferem pela ordem registrada no arquivo, não pelo processo de leitura.
+Todos os tipos de entrada são carregados da mesma forma: os valores do arquivo CSV são lidos na ordem em que aparecem e armazenados em uma lista ou vetor. Antes de cada execução, o benchmark fornece ao algoritmo uma cópia dessa sequência, sem regenerar nem embaralhar os valores. Assim, `reversao_bit` (Reversão de Bit), crescente, decrescente e aleatória diferem pela ordem registrada no arquivo, não pelo processo de leitura.
 
 A validação da ordenação é realizada depois da medição.
 

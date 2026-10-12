@@ -184,8 +184,8 @@ def formatar_nome_entrada(
     if tipo_entrada == "aleatoria":
         return "Aleatória"
 
-    if tipo_entrada == "bit_reversal":
-        return "Bit-reversal"
+    if tipo_entrada == "reversao_bit":
+        return "Reversão de Bit"
 
     return tipo_entrada
 

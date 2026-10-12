@@ -117,7 +117,7 @@ def salvar_entrada(nome_arquivo, A):
 
 
 # ============================================================
-# Entrada bit-reversal
+# Entrada Reversão de Bit
 # ============================================================
 
 # Retorna se n é positivo e uma potência de 2.
@@ -129,13 +129,13 @@ def eh_potencia_de_2(n):
     )
 
 
-# Gera uma permutação bit-reversal com os valores de 1 até n.
-def gerar_bit_reversal(n):
+# Gera uma permutação com reversão dos bits e valores de 1 até n.
+def gerar_reversao_bit(n):
 
     if not eh_potencia_de_2(n):
 
         raise ValueError(
-            "A entrada bit_reversal exige "
+            "A entrada reversao_bit exige "
             "tamanho que seja potência de 2."
         )
 
@@ -232,17 +232,17 @@ for n in tamanhos:
 
 
     # ========================================================
-    # Entrada bit-reversal
+    # Entrada Reversão de Bit
     # ========================================================
 
-    if "bit_reversal" in tipos_entrada:
+    if "reversao_bit" in tipos_entrada:
 
-        A = gerar_bit_reversal(
+        A = gerar_reversao_bit(
             n
         )
 
         salvar_entrada(
-            f"bit_reversal_{n}.csv",
+            f"reversao_bit_{n}.csv",
             A
         )
 

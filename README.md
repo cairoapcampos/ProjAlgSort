@@ -128,7 +128,7 @@ config/config.json
 
 Nesse arquivo são configurados os tamanhos das entradas, os tipos de entrada, os algoritmos participantes, a quantidade de execuções cronometradas e a semente utilizada na geração das entradas aleatórias.
 
-Na configuração atual são utilizados os tamanhos `1024`, `4096`, `16384` e `32768`, com entradas `crescente`, `decrescente`, `aleatoria` e `bit_reversal`. Como a geração `bit_reversal` utilizada pelo projeto trabalha com inversão dos bits dos índices, os tamanhos dessa configuração são potências de 2.
+Na configuração atual são utilizados os tamanhos `1024`, `4096`, `16384` e `32768`, com entradas `crescente`, `decrescente`, `aleatoria` e `reversao_bit` (Reversão de Bit). Como essa geração trabalha com inversão dos bits dos índices, os tamanhos dessa configuração são potências de 2.
 
 O ambiente virtual, a instalação de dependências, a criação de uma nova rodada e a execução completa do experimento (Python, C++ e PyCpp, incluindo estatísticas, tabelas e gráficos) podem ser feitos automaticamente com:
 

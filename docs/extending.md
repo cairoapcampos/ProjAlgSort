@@ -167,7 +167,7 @@ A tabela abaixo resume quais arquivos normalmente precisam ser avaliados para ca
 |---|---|---|
 | Adicionar algoritmo | `config/config.json`, `language/python/sorting_algorithms.py`, `language/cpp/sorting_algorithms.hpp`, `language/cpp/sorting_algorithms.cpp`, `language/cpp/benchmark_cpp.cpp`, `language/pycpp/bindings.cpp` | scripts de estatísticas, tabelas, gráficos e geração das entradas |
 | Adicionar implementação | `language/<identificador>/`, scripts de análise que validam implementações, scripts comparativos e `play.sh` | implementações dos algoritmos das outras linguagens |
-| Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise; se `bit_reversal` estiver ativo, os tamanhos devem permanecer potências de 2 |
+| Alterar tamanhos | `config/config.json` | código dos algoritmos e scripts de análise; se `reversao_bit` (Reversão de Bit) estiver ativo, os tamanhos devem permanecer potências de 2 |
 | Alterar quantidade de execuções | `config/config.json` | código dos algoritmos e geração das entradas |
 | Alterar tipos de entrada existentes | `config/config.json` | código dos algoritmos |
 | Criar um novo tipo de entrada | `config/config.json` e, quando necessário, `scripts/input/generate_inputs.py` | implementações dos algoritmos, se aceitarem o mesmo formato de entrada |
@@ -664,7 +664,7 @@ Antes de executar o experimento completo, é recomendável utilizar uma configur
 1 ou 2 tamanhos pequenos
 ```
 
-Se `bit_reversal` estiver entre os tipos de entrada do teste reduzido, utilize tamanhos que sejam potências de 2.
+Se `reversao_bit` (Reversão de Bit) estiver entre os tipos de entrada do teste reduzido, utilize tamanhos que sejam potências de 2.
 
 Depois de confirmar que:
 

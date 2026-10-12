@@ -9,7 +9,7 @@
         "crescente",
         "decrescente",
         "aleatoria",
-        "bit_reversal"
+        "reversao_bit"
     ],
     "algoritmos": [
         {
