@@ -52,6 +52,7 @@ set_target_properties(
     PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO
 )
 
 
@@ -64,13 +65,3 @@ set_target_properties(
 )
 
 
-# Aplica -O3 quando o compilador utilizado for o GCC.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-
-    target_compile_options(
-        sorting_algorithms_binding
-        PRIVATE
-        -O3
-    )
-
-endif()

@@ -16,16 +16,16 @@ diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
 
-# A pasta da rodada é informada pelo play.sh.
-if len(sys.argv) != 2:
+# A implementação e a pasta da rodada são informadas pelo play.sh.
+if len(sys.argv) != 3:
 
     raise RuntimeError(
-        "Informe o diretório da rodada."
+        "Informe a implementação e o diretório da rodada."
     )
 
 
 diretorio_rodada = Path(
-    sys.argv[1]
+    sys.argv[2]
 ).resolve()
 
 
@@ -33,13 +33,6 @@ diretorio_summaries = (
     diretorio_rodada /
     "results" /
     "summaries"
-)
-
-
-diretorio_graficos = (
-    diretorio_rodada /
-    "graphs" /
-    "comparison"
 )
 
 
@@ -92,22 +85,47 @@ if len(algoritmos_configurados) == 0:
 
 
 # ============================================================
-# Arquivos
+# Implementação analisada
 # ============================================================
 
-arquivo_python = (
-    diretorio_summaries /
-    "summary_python.csv"
+implementacao = sys.argv[1].lower()
+
+
+rotulos = {
+    "python": "Python",
+    "cpp": "Cpp",
+    "pycpp": "PyCpp"
+}
+
+
+if implementacao not in rotulos:
+
+    raise RuntimeError(
+        "Implementação inválida. "
+        "Use: python, cpp ou pycpp."
+    )
+
+
+rotulo = rotulos[
+    implementacao
+]
+
+
+# ============================================================
+# Diretórios e arquivos
+# ============================================================
+
+diretorio_graficos = (
+    diretorio_rodada /
+    "graphs" /
+    "algorithm_comparison" /
+    implementacao
 )
 
-arquivo_pycpp = (
-    diretorio_summaries /
-    "summary_pycpp.csv"
-)
 
-arquivo_cpp = (
+arquivo_resumo = (
     diretorio_summaries /
-    "summary_cpp.csv"
+    f"summary_{implementacao}.csv"
 )
 
 
@@ -115,33 +133,8 @@ arquivo_cpp = (
 # Leitura dos resultados
 # ============================================================
 
-dados_python = pd.read_csv(
-    arquivo_python
-)
-
-dados_pycpp = pd.read_csv(
-    arquivo_pycpp
-)
-
-dados_cpp = pd.read_csv(
-    arquivo_cpp
-)
-
-
-# Identifica a implementação de cada arquivo.
-dados_python["implementacao"] = "Python"
-dados_pycpp["implementacao"] = "PyCpp"
-dados_cpp["implementacao"] = "Cpp"
-
-
-# Junta os três conjuntos de resultados.
-dados = pd.concat(
-    [
-        dados_python,
-        dados_pycpp,
-        dados_cpp
-    ],
-    ignore_index=True
+dados = pd.read_csv(
+    arquivo_resumo
 )
 
 
@@ -159,74 +152,80 @@ diretorio_graficos.mkdir(
 
 
 # ============================================================
-# Configuração
-# ============================================================
-
-implementacoes = [
-    "Python",
-    "PyCpp",
-    "Cpp"
-]
-
-
-marcadores = {
-    "Python": "o",
-    "PyCpp": "^",
-    "Cpp": "s"
-}
-
-
-# ============================================================
 # Funções auxiliares
 # ============================================================
 
 def obter_resultados(
-    nome_algoritmo,
     tipo_entrada,
-    implementacao
+    nome_algoritmo
 ):
 
-    dados_filtrados = dados[
-        (dados["algoritmo"] == nome_algoritmo) &
+    dados_algoritmo = dados[
         (dados["entrada"] == tipo_entrada) &
-        (dados["implementacao"] == implementacao)
+        (dados["algoritmo"] == nome_algoritmo)
     ].copy()
 
 
-    dados_filtrados = dados_filtrados.sort_values(
+    dados_algoritmo = dados_algoritmo.sort_values(
         by="n"
     )
 
 
-    if dados_filtrados.empty:
+    if dados_algoritmo.empty:
 
         raise RuntimeError(
             "Não foram encontrados resultados para "
-            f"{implementacao}, {nome_algoritmo}, "
-            f"{tipo_entrada}."
+            f"{nome_algoritmo} - {tipo_entrada}."
         )
 
 
-    tamanhos_resultados = dados_filtrados[
+    tamanhos_algoritmo = dados_algoritmo[
         "n"
     ].tolist()
 
 
-    medias = dados_filtrados[
+    medias = dados_algoritmo[
         "media_ms"
     ].tolist()
 
 
-    desvios = dados_filtrados[
+    desvios = dados_algoritmo[
         "desvio_padrao_ms"
     ].tolist()
 
 
     return (
-        tamanhos_resultados,
+        tamanhos_algoritmo,
         medias,
         desvios
     )
+
+
+def formatar_nome_entrada(
+    tipo_entrada
+):
+
+    if tipo_entrada == "crescente":
+
+        return "Crescente"
+
+
+    if tipo_entrada == "decrescente":
+
+        return "Decrescente"
+
+
+    if tipo_entrada == "aleatoria":
+
+        return "Aleatória"
+
+
+    if tipo_entrada == "reversao_bit":
+
+        return "Reversão de Bit"
+
+
+    return tipo_entrada
 
 
 def configurar_grafico_linhas(
@@ -234,23 +233,28 @@ def configurar_grafico_linhas(
     escala_logaritmica=False
 ):
 
+    # Mostra os tamanhos das entradas no eixo x.
     eixo.set_xticks(
         posicoes
     )
+
 
     eixo.set_xticklabels(
         tamanhos
     )
 
+
     eixo.set_xlabel(
         "Tamanho da Entrada (n)"
     )
+
 
     eixo.set_ylabel(
         "Tempo Médio de Execução (ms)"
     )
 
 
+    # Define a escala do eixo y.
     if escala_logaritmica:
 
         eixo.set_yscale(
@@ -259,11 +263,13 @@ def configurar_grafico_linhas(
 
     else:
 
+        # Aumenta a quantidade de divisões no eixo y.
         eixo.yaxis.set_major_locator(
             MaxNLocator(nbins=10)
         )
 
 
+    # Grade quadriculada com linhas tracejadas.
     eixo.grid(
         True,
         which="both",
@@ -275,43 +281,11 @@ def configurar_grafico_linhas(
 
     eixo.legend()
 
-
-def formatar_nome_entrada(
-    tipo_entrada
-):
-
-    if tipo_entrada == "crescente":
-        return "Crescente"
-
-    if tipo_entrada == "decrescente":
-        return "Decrescente"
-
-    if tipo_entrada == "aleatoria":
-        return "Aleatória"
-
-    if tipo_entrada == "reversao_bit":
-        return "Reversão de Bit"
-
-    return tipo_entrada
-
-
-def formatar_nome_algoritmo(
-    nome_algoritmo
-):
-
-    return (
-        nome_algoritmo
-        .lower()
-        .replace(" ", "_")
-    )
-
-
 # ============================================================
 # Geração das figuras comparativas
 # ============================================================
 
 def gerar_figura(
-    nome_algoritmo,
     escala_logaritmica,
     nome_arquivo
 ):
@@ -338,6 +312,19 @@ def gerar_figura(
 
     eixos_lista = eixos.flatten()
 
+
+    # Marcadores usados para diferenciar os algoritmos.
+    marcadores = [
+        "o",
+        "s",
+        "^",
+        "D",
+        "v",
+        "P",
+        "X"
+    ]
+
+
     for indice_entrada, tipo_entrada in enumerate(
         tipos_entrada
     ):
@@ -347,25 +334,30 @@ def gerar_figura(
         ]
 
 
-        for implementacao in implementacoes:
+        for indice_algoritmo, algoritmo_configurado in enumerate(
+            algoritmos_configurados
+        ):
+
+            nome_algoritmo = algoritmo_configurado[
+                "nome"
+            ]
+
 
             (
-                tamanhos_resultados,
+                tamanhos_algoritmo,
                 medias,
                 desvios
             ) = obter_resultados(
-                nome_algoritmo,
                 tipo_entrada,
-                implementacao
+                nome_algoritmo
             )
 
 
-            if tamanhos_resultados != tamanhos:
+            if tamanhos_algoritmo != tamanhos:
 
                 raise RuntimeError(
                     "Os tamanhos das entradas não correspondem "
-                    f"à configuração para {implementacao}, "
-                    f"{nome_algoritmo}, {tipo_entrada}."
+                    f"à configuração para o algoritmo {nome_algoritmo}."
                 )
 
 
@@ -373,9 +365,10 @@ def gerar_figura(
                 posicoes,
                 medias,
                 marker=marcadores[
-                    implementacao
+                    indice_algoritmo %
+                    len(marcadores)
                 ],
-                label=implementacao
+                label=nome_algoritmo
             )
 
 
@@ -420,9 +413,8 @@ def gerar_figura(
 
     figura.suptitle(
         (
-            f"{nome_algoritmo} — "
-            "Comparação Python × PyCpp × Cpp — "
-            f"{nome_escala}"
+            "Comparação entre os algoritmos — "
+            f"{rotulo} — {nome_escala}"
         )
     )
 
@@ -437,25 +429,8 @@ def gerar_figura(
     )
 
 
-    nome_algoritmo_arquivo = formatar_nome_algoritmo(
-        nome_algoritmo
-    )
-
-
-    diretorio_algoritmo = (
-        diretorio_graficos /
-        nome_algoritmo_arquivo
-    )
-
-
-    diretorio_algoritmo.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-
     caminho = (
-        diretorio_algoritmo /
+        diretorio_graficos /
         nome_arquivo
     )
 
@@ -477,41 +452,30 @@ def gerar_figura(
 
 def main():
 
-    for algoritmo_configurado in algoritmos_configurados:
-
-        nome_algoritmo = algoritmo_configurado[
-            "nome"
-        ]
-
-
-        nome_algoritmo_arquivo = formatar_nome_algoritmo(
-            nome_algoritmo
-        )
-
-
-        gerar_figura(
-            nome_algoritmo,
-            escala_logaritmica=False,
-            nome_arquivo=(
-                "comparison_implementations_"
-                f"{nome_algoritmo_arquivo}_normal.png"
+    gerar_figura(
+        escala_logaritmica=False,
+        nome_arquivo=(
+            (
+                "graph_algorithm_comparison_"
+                f"{implementacao}_normal.png"
             )
         )
+    )
 
 
-        gerar_figura(
-            nome_algoritmo,
-            escala_logaritmica=True,
-            nome_arquivo=(
-                "comparison_implementations_"
-                f"{nome_algoritmo_arquivo}_log.png"
+    gerar_figura(
+        escala_logaritmica=True,
+        nome_arquivo=(
+            (
+                "graph_algorithm_comparison_"
+                f"{implementacao}_log.png"
             )
         )
+    )
 
 
     print(
-        "Gráficos comparativos entre Python, PyCpp e Cpp "
-        "gerados com sucesso."
+        f"Gráficos de comparação entre algoritmos para {rotulo} gerados com sucesso."
     )
 
 

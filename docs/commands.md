@@ -86,11 +86,19 @@ python scripts/statistics/calculate_statistics.py python rounds/round_001
 ```
 
 ```bash
-python scripts/tables/generate_tables.py python rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py python rounds/round_001
 ```
 
 ```bash
-python scripts/graphs/generate_graphs.py python rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py python rounds/round_001
+```
+
+```bash
+python scripts/tables/generate_input_comparison_tables.py python rounds/round_001
+```
+
+```bash
+python scripts/graphs/generate_input_comparison_graphs.py python rounds/round_001
 ```
 
 
@@ -98,7 +106,7 @@ python scripts/graphs/generate_graphs.py python rounds/round_001
 
 
 ```bash
-g++ -std=c++17 -O3 \
+g++ -std=c++17 -O3 -DNDEBUG \
     language/cpp/benchmark_cpp.cpp \
     language/cpp/sorting_algorithms.cpp \
     -o language/cpp/benchmark_cpp
@@ -113,11 +121,19 @@ python scripts/statistics/calculate_statistics.py cpp rounds/round_001
 ```
 
 ```bash
-python scripts/tables/generate_tables.py cpp rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py cpp rounds/round_001
 ```
 
 ```bash
-python scripts/graphs/generate_graphs.py cpp rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py cpp rounds/round_001
+```
+
+```bash
+python scripts/tables/generate_input_comparison_tables.py cpp rounds/round_001
+```
+
+```bash
+python scripts/graphs/generate_input_comparison_graphs.py cpp rounds/round_001
 ```
 
 
@@ -159,11 +175,19 @@ python scripts/statistics/calculate_statistics.py pycpp rounds/round_001
 ```
 
 ```bash
-python scripts/tables/generate_tables.py pycpp rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py pycpp rounds/round_001
 ```
 
 ```bash
-python scripts/graphs/generate_graphs.py pycpp rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py pycpp rounds/round_001
+```
+
+```bash
+python scripts/tables/generate_input_comparison_tables.py pycpp rounds/round_001
+```
+
+```bash
+python scripts/graphs/generate_input_comparison_graphs.py pycpp rounds/round_001
 ```
 
 
@@ -171,11 +195,11 @@ python scripts/graphs/generate_graphs.py pycpp rounds/round_001
 
 
 ```bash
-python scripts/tables/generate_comparison_tables.py rounds/round_001
+python scripts/tables/generate_implementation_comparison_tables.py rounds/round_001
 ```
 
 ```bash
-python scripts/graphs/generate_comparison_graphs.py rounds/round_001
+python scripts/graphs/generate_implementation_comparison_graphs.py rounds/round_001
 ```
 
 ## Finalizar o ambiente virtual

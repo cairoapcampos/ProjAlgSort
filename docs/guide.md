@@ -184,7 +184,13 @@ rounds/round_XXX/
 │   ├── benchmarks/
 │   └── summaries/
 ├── tables/
+│   ├── algorithm_comparison/
+│   ├── implementation_comparison/
+│   └── input_comparison/
 └── graphs/
+    ├── algorithm_comparison/
+    ├── implementation_comparison/
+    └── input_comparison/
 ```
 
 A cópia de `config.json` armazenada dentro da rodada serve apenas para documentar os parâmetros usados naquela execução.
@@ -285,37 +291,37 @@ rounds/round_001/results/summaries/summary_python.csv
 
 ---
 
-## 6.3 Gerar as tabelas
+## 6.3 Gerar as tabelas de comparação entre algoritmos
 
 ```bash
-python scripts/tables/generate_tables.py python rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py python rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-rounds/round_001/tables/python/
+rounds/round_001/tables/algorithm_comparison/python/
 ```
 
 ---
 
-## 6.4 Gerar os gráficos
+## 6.4 Gerar os gráficos de comparação entre algoritmos
 
 ```bash
-python scripts/graphs/generate_graphs.py python rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py python rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-rounds/round_001/graphs/python/
+rounds/round_001/graphs/algorithm_comparison/python/
 ```
 
 São geradas duas figuras para a implementação:
 
 ```text
-comparison_python_normal.png
-comparison_python_log.png
+graph_algorithm_comparison_python_normal.png
+graph_algorithm_comparison_python_log.png
 ```
 
 A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
@@ -326,12 +332,13 @@ A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmi
 
 ## 7.1 Compilar
 
-A versão C++ utiliza o padrão C++17 e otimização `-O3`.
+A versão C++ e o módulo PyCpp utilizam C++17 em modo Release (`-O3 -DNDEBUG`).
+O módulo PyCpp também recebe flags específicas para gerar uma biblioteca compartilhada.
 
 O benchmark em C++ utiliza `nlohmann/json` para ler `config/config.json`. Essa leitura ocorre antes das medições e não faz parte do tempo cronometrado dos algoritmos.
 
 ```bash
-g++ -std=c++17 -O3 \
+g++ -std=c++17 -O3 -DNDEBUG \
     language/cpp/benchmark_cpp.cpp \
     language/cpp/sorting_algorithms.cpp \
     -o language/cpp/benchmark_cpp
@@ -370,37 +377,37 @@ rounds/round_001/results/summaries/summary_cpp.csv
 
 ---
 
-## 7.4 Gerar as tabelas
+## 7.4 Gerar as tabelas de comparação entre algoritmos
 
 ```bash
-python scripts/tables/generate_tables.py cpp rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py cpp rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-rounds/round_001/tables/cpp/
+rounds/round_001/tables/algorithm_comparison/cpp/
 ```
 
 ---
 
-## 7.5 Gerar os gráficos
+## 7.5 Gerar os gráficos de comparação entre algoritmos
 
 ```bash
-python scripts/graphs/generate_graphs.py cpp rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py cpp rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-rounds/round_001/graphs/cpp/
+rounds/round_001/graphs/algorithm_comparison/cpp/
 ```
 
 São geradas duas figuras para a implementação:
 
 ```text
-comparison_cpp_normal.png
-comparison_cpp_log.png
+graph_algorithm_comparison_cpp_normal.png
+graph_algorithm_comparison_cpp_log.png
 ```
 
 A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
@@ -533,44 +540,92 @@ rounds/round_001/results/summaries/summary_pycpp.csv
 
 ---
 
-## 8.6 Gerar as tabelas
+## 8.6 Gerar as tabelas de comparação entre algoritmos
 
 ```bash
-python scripts/tables/generate_tables.py pycpp rounds/round_001
+python scripts/tables/generate_algorithm_comparison_tables.py pycpp rounds/round_001
 ```
 
 As tabelas serão armazenadas em:
 
 ```text
-rounds/round_001/tables/pycpp/
+rounds/round_001/tables/algorithm_comparison/pycpp/
 ```
 
 ---
 
-## 8.7 Gerar os gráficos
+## 8.7 Gerar os gráficos de comparação entre algoritmos
 
 ```bash
-python scripts/graphs/generate_graphs.py pycpp rounds/round_001
+python scripts/graphs/generate_algorithm_comparison_graphs.py pycpp rounds/round_001
 ```
 
 Os gráficos serão armazenados em:
 
 ```text
-rounds/round_001/graphs/pycpp/
+rounds/round_001/graphs/algorithm_comparison/pycpp/
 ```
 
 São geradas duas figuras para a implementação:
 
 ```text
-comparison_pycpp_normal.png
-comparison_pycpp_log.png
+graph_algorithm_comparison_pycpp_normal.png
+graph_algorithm_comparison_pycpp_log.png
 ```
 
 A primeira utiliza escala normal no eixo y e a segunda utiliza escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos. Em cada subgráfico são mostradas as curvas dos algoritmos selecionados, utilizando o tempo médio de execução. O desvio padrão permanece disponível nos arquivos de resumo e nas tabelas, mas não é exibido nesses gráficos.
 
 ---
 
-## 8.8 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
+## 8.8 Gerar as tabelas comparativas entre tipos de entrada
+
+As tabelas de comparação entre tipos de entrada são geradas separadamente para cada implementação. Para PyCpp:
+
+```bash
+python scripts/tables/generate_input_comparison_tables.py pycpp rounds/round_001
+```
+
+As tabelas serão armazenadas em:
+
+```text
+rounds/round_001/tables/input_comparison/pycpp/
+```
+
+Para cada algoritmo configurado, é gerada uma tabela que reúne os tipos de entrada ao longo dos tamanhos avaliados. Cada tipo de entrada possui colunas de tempo médio de execução e desvio padrão.
+
+Com os três algoritmos da configuração atual, são geradas 3 tabelas para cada implementação:
+
+```text
+table_input_comparison_radix_sort_pycpp.png
+table_input_comparison_heap_sort_pycpp.png
+table_input_comparison_shell_sort_pycpp.png
+```
+
+O mesmo comando pode ser utilizado para `python` e `cpp`, substituindo o primeiro argumento.
+
+---
+
+## 8.9 Gerar os gráficos comparativos entre tipos de entrada
+
+Para PyCpp:
+
+```bash
+python scripts/graphs/generate_input_comparison_graphs.py pycpp rounds/round_001
+```
+
+Os gráficos serão armazenados em:
+
+```text
+rounds/round_001/graphs/input_comparison/pycpp/
+```
+
+Para cada algoritmo configurado, são gerados dois gráficos: um em escala normal e outro em escala logarítmica. Em cada gráfico, cada linha representa um tipo de entrada.
+
+Com os três algoritmos da configuração atual, são gerados 6 gráficos para cada implementação.
+
+---
+
+## 8.10 Gerar as tabelas comparativas entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
@@ -583,7 +638,7 @@ rounds/round_001/results/summaries/summary_cpp.csv
 execute:
 
 ```bash
-python scripts/tables/generate_comparison_tables.py rounds/round_001
+python scripts/tables/generate_implementation_comparison_tables.py rounds/round_001
 ```
 
 O script compara diretamente as três formas de implementação:
@@ -613,22 +668,22 @@ Com os três algoritmos e os quatro tipos de entrada da configuração apresenta
 As tabelas são organizadas em uma subpasta para cada algoritmo:
 
 ```text
-rounds/round_001/tables/comparison/
+rounds/round_001/tables/implementation_comparison/
 ├── radix_sort/
-│   ├── comparison_table_radix_sort_crescente.png
-│   ├── comparison_table_radix_sort_decrescente.png
-│   ├── comparison_table_radix_sort_aleatoria.png
-│   └── comparison_table_radix_sort_reversao_bit.png
+│   ├── table_implementation_comparison_radix_sort_crescente.png
+│   ├── table_implementation_comparison_radix_sort_decrescente.png
+│   ├── table_implementation_comparison_radix_sort_aleatoria.png
+│   └── table_implementation_comparison_radix_sort_reversao_bit.png
 ├── heap_sort/
-│   ├── comparison_table_heap_sort_crescente.png
-│   ├── comparison_table_heap_sort_decrescente.png
-│   ├── comparison_table_heap_sort_aleatoria.png
-│   └── comparison_table_heap_sort_reversao_bit.png
+│   ├── table_implementation_comparison_heap_sort_crescente.png
+│   ├── table_implementation_comparison_heap_sort_decrescente.png
+│   ├── table_implementation_comparison_heap_sort_aleatoria.png
+│   └── table_implementation_comparison_heap_sort_reversao_bit.png
 └── shell_sort/
-    ├── comparison_table_shell_sort_crescente.png
-    ├── comparison_table_shell_sort_decrescente.png
-    ├── comparison_table_shell_sort_aleatoria.png
-    └── comparison_table_shell_sort_reversao_bit.png
+    ├── table_implementation_comparison_shell_sort_crescente.png
+    ├── table_implementation_comparison_shell_sort_decrescente.png
+    ├── table_implementation_comparison_shell_sort_aleatoria.png
+    └── table_implementation_comparison_shell_sort_reversao_bit.png
 ```
 
 Cada subpasta reúne as tabelas referentes ao mesmo algoritmo para os diferentes tipos de entrada.
@@ -637,7 +692,7 @@ Essas tabelas permitem comparar diretamente os resultados de Python puro, Python
 
 ---
 
-## 8.9 Gerar os gráficos comparativos entre Python, PyCpp e Cpp
+## 8.11 Gerar os gráficos comparativos entre Python, PyCpp e Cpp
 
 Depois que os três arquivos de resumo tiverem sido gerados:
 
@@ -650,7 +705,7 @@ rounds/round_001/results/summaries/summary_cpp.csv
 execute:
 
 ```bash
-python scripts/graphs/generate_comparison_graphs.py rounds/round_001
+python scripts/graphs/generate_implementation_comparison_graphs.py rounds/round_001
 ```
 
 O script compara diretamente as três formas de implementação:
@@ -681,16 +736,16 @@ Com os três algoritmos da configuração atual, são geradas 6 figuras comparat
 Os gráficos também são organizados em uma subpasta para cada algoritmo:
 
 ```text
-rounds/round_001/graphs/comparison/
+rounds/round_001/graphs/implementation_comparison/
 ├── radix_sort/
-│   ├── comparison_implementations_radix_sort_normal.png
-│   └── comparison_implementations_radix_sort_log.png
+│   ├── graph_implementation_comparison_radix_sort_normal.png
+│   └── graph_implementation_comparison_radix_sort_log.png
 ├── heap_sort/
-│   ├── comparison_implementations_heap_sort_normal.png
-│   └── comparison_implementations_heap_sort_log.png
+│   ├── graph_implementation_comparison_heap_sort_normal.png
+│   └── graph_implementation_comparison_heap_sort_log.png
 └── shell_sort/
-    ├── comparison_implementations_shell_sort_normal.png
-    └── comparison_implementations_shell_sort_log.png
+    ├── graph_implementation_comparison_shell_sort_normal.png
+    └── graph_implementation_comparison_shell_sort_log.png
 ```
 
 Cada subpasta reúne as duas escalas do mesmo algoritmo: normal e logarítmica.

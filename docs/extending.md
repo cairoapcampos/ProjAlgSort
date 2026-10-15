@@ -55,11 +55,12 @@ play.sh
 │
 ├──→ scripts/statistics/calculate_statistics.py
 │
-├──→ scripts/tables/generate_tables.py
-├──→ scripts/graphs/generate_graphs.py
-│
-├──→ scripts/tables/generate_comparison_tables.py
-└──→ scripts/graphs/generate_comparison_graphs.py
+├──→ scripts/tables/generate_algorithm_comparison_tables.py
+├──→ scripts/graphs/generate_algorithm_comparison_graphs.py
+├──→ scripts/tables/generate_input_comparison_tables.py
+├──→ scripts/graphs/generate_input_comparison_graphs.py
+├──→ scripts/tables/generate_implementation_comparison_tables.py
+└──→ scripts/graphs/generate_implementation_comparison_graphs.py
 ```
 
 Esse diagrama representa **a ordem geral de execução**, e não as dependências entre os arquivos.
@@ -86,10 +87,12 @@ config/config.json
 ├──→ language/python/benchmark_python.py
 ├──→ language/cpp/benchmark_cpp
 ├──→ language/pycpp/benchmark_pycpp.py
-├──→ scripts/tables/generate_tables.py
-├──→ scripts/graphs/generate_graphs.py
-├──→ scripts/tables/generate_comparison_tables.py
-└──→ scripts/graphs/generate_comparison_graphs.py
+├──→ scripts/tables/generate_algorithm_comparison_tables.py
+├──→ scripts/graphs/generate_algorithm_comparison_graphs.py
+├──→ scripts/tables/generate_input_comparison_tables.py
+├──→ scripts/graphs/generate_input_comparison_graphs.py
+├──→ scripts/tables/generate_implementation_comparison_tables.py
+└──→ scripts/graphs/generate_implementation_comparison_graphs.py
 
 
 language/cpp/benchmark_cpp.cpp
@@ -136,17 +139,23 @@ rounds/<rodada>/results/benchmarks/benchmark_results_cpp.csv
 
 rounds/<rodada>/results/summaries/summary_*.csv
 │
-├──→ scripts/tables/generate_tables.py
-│       └──→ rounds/<rodada>/tables/<implementacao>/*.png
+├──→ scripts/tables/generate_algorithm_comparison_tables.py
+│       └──→ rounds/<rodada>/tables/algorithm_comparison/<implementacao>/*.png
 │
-├──→ scripts/graphs/generate_graphs.py
-│       └──→ rounds/<rodada>/graphs/<implementacao>/*.png
+├──→ scripts/graphs/generate_algorithm_comparison_graphs.py
+│       └──→ rounds/<rodada>/graphs/algorithm_comparison/<implementacao>/*.png
 │
-├──→ scripts/tables/generate_comparison_tables.py
-│       └──→ rounds/<rodada>/tables/comparison/<algoritmo>/*.png
+├──→ scripts/tables/generate_input_comparison_tables.py
+│       └──→ rounds/<rodada>/tables/input_comparison/<implementacao>/*.png
 │
-└──→ scripts/graphs/generate_comparison_graphs.py
-        └──→ rounds/<rodada>/graphs/comparison/<algoritmo>/*.png
+├──→ scripts/graphs/generate_input_comparison_graphs.py
+│       └──→ rounds/<rodada>/graphs/input_comparison/<implementacao>/*.png
+│
+├──→ scripts/tables/generate_implementation_comparison_tables.py
+│       └──→ rounds/<rodada>/tables/implementation_comparison/<algoritmo>/*.png
+│
+└──→ scripts/graphs/generate_implementation_comparison_graphs.py
+        └──→ rounds/<rodada>/graphs/implementation_comparison/<algoritmo>/*.png
 ```
 
 Na árvore:
@@ -300,18 +309,17 @@ scripts/statistics/calculate_statistics.py
 
 processa automaticamente os registros encontrados.
 
-Os scripts:
+Os geradores de tabelas e gráficos organizam os resultados em três perspectivas:
 
 ```text
-scripts/tables/generate_tables.py
-scripts/graphs/generate_graphs.py
-scripts/tables/generate_comparison_tables.py
-scripts/graphs/generate_comparison_graphs.py
+algorithm_comparison       algoritmos de uma implementação, por tipo de entrada
+input_comparison           tipos de entrada de uma implementação, por algoritmo
+implementation_comparison Python, PyCpp e Cpp, por algoritmo e tipo de entrada
 ```
 
-utilizam os algoritmos definidos em `config/config.json`.
+Os geradores `algorithm_comparison` e `input_comparison` recebem o identificador da implementação e o diretório da rodada. Os geradores `implementation_comparison` recebem somente o diretório da rodada, pois leem os resumos das três implementações.
 
-Assim, adicionar um novo algoritmo não exige criar novos scripts de análise. Os scripts comparativos também criam automaticamente as subpastas correspondentes ao algoritmo em `tables/comparison/` e `graphs/comparison/`.
+Todos utilizam os algoritmos e tipos de entrada definidos em `config/config.json`. Assim, adicionar um novo algoritmo não exige criar scripts de análise; os geradores produzem os arquivos correspondentes a partir dos resumos da rodada.
 
 
 ### 2.7 O que normalmente não precisa ser alterado
@@ -320,10 +328,12 @@ Ao adicionar apenas um novo algoritmo, normalmente não é necessário alterar:
 
 ```text
 scripts/statistics/calculate_statistics.py
-scripts/tables/generate_tables.py
-scripts/graphs/generate_graphs.py
-scripts/tables/generate_comparison_tables.py
-scripts/graphs/generate_comparison_graphs.py
+scripts/tables/generate_algorithm_comparison_tables.py
+scripts/graphs/generate_algorithm_comparison_graphs.py
+scripts/tables/generate_input_comparison_tables.py
+scripts/graphs/generate_input_comparison_graphs.py
+scripts/tables/generate_implementation_comparison_tables.py
+scripts/graphs/generate_implementation_comparison_graphs.py
 ```
 
 O script de estatísticas processa os algoritmos presentes nos arquivos CSV, enquanto os scripts de tabelas e gráficos utilizam a lista `algoritmos` definida em `config/config.json`.
@@ -444,27 +454,31 @@ algoritmo,entrada,n,media_ms,desvio_padrao_ms
 
 ---
 
-### 3.6 Integrar tabelas e gráficos individuais
+### 3.6 Integrar tabelas e gráficos por implementação
 
 Os scripts:
 
 ```text
-scripts/tables/generate_tables.py
-scripts/graphs/generate_graphs.py
+scripts/tables/generate_algorithm_comparison_tables.py
+scripts/graphs/generate_algorithm_comparison_graphs.py
+scripts/tables/generate_input_comparison_tables.py
+scripts/graphs/generate_input_comparison_graphs.py
 ```
 
-também validam os identificadores das implementações.
+recebem o identificador da implementação e o diretório da rodada. Eles validam o identificador e leem `summary_<identificador>.csv`.
 
-Para utilizar a nova implementação, seu identificador e rótulo devem ser adicionados à lista aceita por esses scripts.
+Para gerar esses relatórios para a nova implementação, seu identificador e rótulo devem ser adicionados às listas aceitas pelos quatro scripts.
 
 Os arquivos poderão então ser organizados em:
 
 ```text
-rounds/<rodada>/tables/<identificador>/
-rounds/<rodada>/graphs/<identificador>/
+rounds/<rodada>/tables/algorithm_comparison/<identificador>/
+rounds/<rodada>/graphs/algorithm_comparison/<identificador>/
+rounds/<rodada>/tables/input_comparison/<identificador>/
+rounds/<rodada>/graphs/input_comparison/<identificador>/
 ```
 
-Na organização atual dos gráficos, `generate_graphs.py` produz duas figuras por implementação: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada configurados em subgráficos e compara, em cada subgráfico, os algoritmos selecionados.
+Os gráficos de comparação entre algoritmos reúnem os tipos de entrada em subgráficos e mostram os algoritmos configurados. Os gráficos de comparação entre entradas produzem duas figuras por algoritmo, uma em escala normal e outra em escala logarítmica.
 
 ---
 
@@ -478,32 +492,25 @@ PyCpp
 Cpp
 ```
 
-Se a nova implementação também fizer parte das comparações, será necessário incluí-la em:
+Se a nova implementação também fizer parte da comparação entre implementações, será necessário incluí-la em:
 
 ```text
-scripts/tables/generate_comparison_tables.py
-scripts/graphs/generate_comparison_graphs.py
+scripts/tables/generate_implementation_comparison_tables.py
+scripts/graphs/generate_implementation_comparison_graphs.py
 ```
 
-Isso inclui a leitura do novo arquivo de resumo e sua inclusão na lista de implementações comparadas.
+Isso inclui a leitura do novo arquivo `summary_<identificador>.csv`, a inclusão do rótulo da implementação e a atualização das séries exibidas. Esses scripts recebem somente o diretório da rodada.
 
-Na organização atual, os resultados comparativos são separados por algoritmo.
+Os resultados são separados por algoritmo. As tabelas geram arquivos por tipo de entrada, enquanto cada gráfico reúne os tipos de entrada em subgráficos.
 
-O script `generate_comparison_tables.py` cria uma subpasta para cada algoritmo em:
+As saídas ficam sob:
 
 ```text
-rounds/<rodada>/tables/comparison/<algoritmo>/
+rounds/<rodada>/tables/implementation_comparison/<algoritmo>/
+rounds/<rodada>/graphs/implementation_comparison/<algoritmo>/
 ```
 
-Nessa subpasta são armazenadas as tabelas correspondentes aos diferentes tipos de entrada.
-
-Da mesma forma, `generate_comparison_graphs.py` cria uma subpasta para cada algoritmo em:
-
-```text
-rounds/<rodada>/graphs/comparison/<algoritmo>/
-```
-
-Para cada algoritmo configurado são produzidas duas figuras: uma em escala normal e outra em escala logarítmica. Cada figura reúne os tipos de entrada em subgráficos e compara Python, PyCpp e Cpp em cada um deles.
+Para cada algoritmo configurado são produzidas duas figuras: uma em escala normal e outra em escala logarítmica. Cada figura compara Python, PyCpp e Cpp para cada tipo de entrada.
 
 Ao ampliar essa parte do projeto, é importante preservar a correspondência entre:
 
@@ -631,9 +638,8 @@ A região cronometrada, o aquecimento, a quantidade de execuções e as validaç
 [ ] manter a metodologia de medição
 [ ] gerar benchmark_results_<identificador>.csv
 [ ] registrar a implementação em calculate_statistics.py
-[ ] registrar a implementação em generate_tables.py
-[ ] registrar a implementação em generate_graphs.py
-[ ] integrar os scripts comparativos, se necessário
+[ ] registrar a implementação nos geradores de `algorithm_comparison` e `input_comparison`
+[ ] incluir a implementação nos geradores de `implementation_comparison`, se necessário
 [ ] integrar play.sh, se necessário
 [ ] confirmar que a nova implementação aparece nos CSVs, tabelas e gráficos esperados
 [ ] utilizar uma nova rodada para manter os resultados separados, quando necessário

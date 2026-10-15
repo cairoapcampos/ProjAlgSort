@@ -1,9 +1,15 @@
 import json
 import sys
+import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+
+warnings.filterwarnings(
+    "ignore",
+    message="Unable to import Axes3D.*"
+)
 
 
 # ============================================================
@@ -14,16 +20,16 @@ diretorio_atual = Path(__file__).resolve().parent
 diretorio_projeto = diretorio_atual.parent.parent
 
 
-# A implementação e a pasta da rodada são informadas pelo play.sh.
-if len(sys.argv) != 3:
+# A pasta da rodada é informada pelo play.sh.
+if len(sys.argv) != 2:
 
     raise RuntimeError(
-        "Informe a implementação e o diretório da rodada."
+        "Informe o diretório da rodada."
     )
 
 
 diretorio_rodada = Path(
-    sys.argv[2]
+    sys.argv[1]
 ).resolve()
 
 
@@ -31,6 +37,13 @@ diretorio_summaries = (
     diretorio_rodada /
     "results" /
     "summaries"
+)
+
+
+diretorio_tabelas = (
+    diretorio_rodada /
+    "tables" /
+    "implementation_comparison"
 )
 
 
@@ -58,6 +71,13 @@ with open(
     )
 
 
+tamanhos = sorted(
+    configuracao[
+        "tamanhos"
+    ]
+)
+
+
 tipos_entrada = configuracao[
     "tipos_entrada"
 ]
@@ -76,46 +96,22 @@ if len(algoritmos_configurados) == 0:
 
 
 # ============================================================
-# Implementação analisada
+# Arquivos
 # ============================================================
 
-implementacao = sys.argv[1].lower()
-
-
-rotulos = {
-    "python": "Python",
-    "cpp": "Cpp",
-    "pycpp": "PyCpp"
-}
-
-
-if implementacao not in rotulos:
-
-    raise RuntimeError(
-        "Implementação inválida. "
-        "Use: python, cpp ou pycpp."
-    )
-
-
-rotulo = rotulos[
-    implementacao
-]
-
-
-# ============================================================
-# Diretórios e arquivos
-# ============================================================
-
-diretorio_tabelas = (
-    diretorio_rodada /
-    "tables" /
-    implementacao
+arquivo_python = (
+    diretorio_summaries /
+    "summary_python.csv"
 )
 
-
-arquivo_resumo = (
+arquivo_pycpp = (
     diretorio_summaries /
-    f"summary_{implementacao}.csv"
+    "summary_pycpp.csv"
+)
+
+arquivo_cpp = (
+    diretorio_summaries /
+    "summary_cpp.csv"
 )
 
 
@@ -123,12 +119,20 @@ arquivo_resumo = (
 # Leitura dos resultados
 # ============================================================
 
-dados = pd.read_csv(
-    arquivo_resumo
+dados_python = pd.read_csv(
+    arquivo_python
+)
+
+dados_pycpp = pd.read_csv(
+    arquivo_pycpp
+)
+
+dados_cpp = pd.read_csv(
+    arquivo_cpp
 )
 
 
-# Cria a pasta de tabelas caso ela ainda não exista.
+# Cria a pasta de tabelas comparativas caso ela não exista.
 diretorio_tabelas.mkdir(
     parents=True,
     exist_ok=True
@@ -140,22 +144,31 @@ diretorio_tabelas.mkdir(
 # ============================================================
 
 def obter_resultados(
+    dados,
     tipo_entrada,
     nome_algoritmo
 ):
 
-    dados_algoritmo = dados[
+    dados_filtrados = dados[
         (dados["entrada"] == tipo_entrada) &
         (dados["algoritmo"] == nome_algoritmo)
     ].copy()
 
 
-    dados_algoritmo = dados_algoritmo.sort_values(
+    dados_filtrados = dados_filtrados.sort_values(
         by="n"
     )
 
 
-    return dados_algoritmo
+    if dados_filtrados.empty:
+
+        raise RuntimeError(
+            "Não foram encontrados resultados para "
+            f"{nome_algoritmo} - {tipo_entrada}."
+        )
+
+
+    return dados_filtrados
 
 
 def formatar_nome_entrada(
@@ -163,132 +176,110 @@ def formatar_nome_entrada(
 ):
 
     if tipo_entrada == "crescente":
-
         return "Crescente"
 
-
     if tipo_entrada == "decrescente":
-
         return "Decrescente"
 
-
     if tipo_entrada == "aleatoria":
-
         return "Aleatória"
 
-
     if tipo_entrada == "reversao_bit":
-
         return "Reversão de Bit"
-
 
     return tipo_entrada
 
 
-# ============================================================
-# Geração das tabelas
-# ============================================================
-
-def gerar_tabela(
-    tipo_entrada
+def formatar_nome_algoritmo(
+    nome_algoritmo
 ):
 
-    nome_entrada = formatar_nome_entrada(
-        tipo_entrada
+    return (
+        nome_algoritmo
+        .lower()
+        .replace(" ", "_")
     )
 
 
-    resultados_algoritmos = []
+# ============================================================
+# Geração das tabelas comparativas
+# ============================================================
+
+def gerar_tabela(
+    nome_algoritmo,
+    tipo_entrada
+):
+
+    resultados_python = obter_resultados(
+        dados_python,
+        tipo_entrada,
+        nome_algoritmo
+    )
 
 
-    for algoritmo_configurado in algoritmos_configurados:
+    resultados_pycpp = obter_resultados(
+        dados_pycpp,
+        tipo_entrada,
+        nome_algoritmo
+    )
 
-        nome_algoritmo = algoritmo_configurado[
-            "nome"
-        ]
+
+    resultados_cpp = obter_resultados(
+        dados_cpp,
+        tipo_entrada,
+        nome_algoritmo
+    )
 
 
-        dados_algoritmo = obter_resultados(
-            tipo_entrada,
-            nome_algoritmo
+    tamanhos_resultados = resultados_python[
+        "n"
+    ].tolist()
+
+
+    if (
+        tamanhos_resultados != tamanhos or
+        tamanhos_resultados != resultados_pycpp["n"].tolist() or
+        tamanhos_resultados != resultados_cpp["n"].tolist()
+    ):
+
+        raise RuntimeError(
+            "Os tamanhos das entradas não correspondem "
+            "à configuração ou não são iguais entre "
+            "Python, PyCpp e Cpp."
         )
-
-
-        if dados_algoritmo.empty:
-
-            raise RuntimeError(
-                "Não foram encontrados resultados para "
-                f"{nome_algoritmo} - {tipo_entrada}."
-            )
-
-
-        resultados_algoritmos.append(
-            (
-                nome_algoritmo,
-                dados_algoritmo
-            )
-        )
-
-
-    tamanhos = resultados_algoritmos[
-        0
-    ][1]["n"].tolist()
-
-
-    for nome_algoritmo, dados_algoritmo in resultados_algoritmos:
-
-        if tamanhos != dados_algoritmo["n"].tolist():
-
-            raise RuntimeError(
-                "Os tamanhos das entradas não são iguais "
-                f"para o algoritmo {nome_algoritmo}."
-            )
 
 
     linhas = []
 
 
-    for i in range(
-        len(tamanhos)
-    ):
+    for i in range(len(tamanhos_resultados)):
 
-        linha = [
-            f"{tamanhos[i]}"
-        ]
+        linhas.append([
+            f"{tamanhos_resultados[i]}",
 
+            f"{resultados_python.iloc[i]['media_ms']:.6f}",
+            f"{resultados_python.iloc[i]['desvio_padrao_ms']:.6f}",
 
-        for _, dados_algoritmo in resultados_algoritmos:
+            f"{resultados_pycpp.iloc[i]['media_ms']:.6f}",
+            f"{resultados_pycpp.iloc[i]['desvio_padrao_ms']:.6f}",
 
-            linha.append(
-                f"{dados_algoritmo.iloc[i]['media_ms']:.6f}"
-            )
-
-
-            linha.append(
-                f"{dados_algoritmo.iloc[i]['desvio_padrao_ms']:.6f}"
-            )
-
-
-        linhas.append(
-            linha
-        )
+            f"{resultados_cpp.iloc[i]['media_ms']:.6f}",
+            f"{resultados_cpp.iloc[i]['desvio_padrao_ms']:.6f}"
+        ])
 
 
     colunas = [
-        "Tamanho da\nEntrada (n)"
+        "Tamanho da\nEntrada (n)",
+
+        "Tempo Médio de\nExecução (ms)",
+        "Desvio Padrão\n(ms)",
+
+        "Tempo Médio de\nExecução (ms)",
+        "Desvio Padrão\n(ms)",
+
+        "Tempo Médio de\nExecução (ms)",
+        "Desvio Padrão\n(ms)"
     ]
-
-
-    for _ in resultados_algoritmos:
-
-        colunas.append(
-            "Tempo Médio de\nExecução (ms)"
-        )
-
-
-        colunas.append(
-            "Desvio Padrão\n(ms)"
-        )
 
 
     figura, eixo = plt.subplots(
@@ -315,49 +306,26 @@ def gerar_tabela(
         False
     )
 
-
     tabela.set_fontsize(
         10
     )
 
 
-    largura_tamanho = 0.16
-
-
-    largura_dados = (
-        (1.0 - largura_tamanho) /
-        (
-            2 *
-            len(resultados_algoritmos)
-        )
-    )
-
-
     larguras = [
-        largura_tamanho
+        0.16,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14
     ]
 
 
-    for _ in resultados_algoritmos:
-
-        larguras.append(
-            largura_dados
-        )
+    quantidade_linhas = len(linhas)
 
 
-        larguras.append(
-            largura_dados
-        )
-
-
-    quantidade_linhas = len(
-        linhas
-    )
-
-
-    for coluna, largura in enumerate(
-        larguras
-    ):
+    for coluna, largura in enumerate(larguras):
 
         tabela[(0, coluna)].set_width(
             largura
@@ -378,10 +346,7 @@ def gerar_tabela(
     # Bordas da tabela
     # ========================================================
 
-    for (
-        linha,
-        coluna
-    ), celula in tabela.get_celld().items():
+    for (linha, coluna), celula in tabela.get_celld().items():
 
         celula.set_edgecolor(
             "black"
@@ -405,7 +370,6 @@ def gerar_tabela(
 
             celula.visible_edges = "B"
 
-
             celula.set_linewidth(
                 1.0
             )
@@ -415,47 +379,43 @@ def gerar_tabela(
 
             celula.visible_edges = "B"
 
-
             celula.set_linewidth(
                 1.5
             )
 
 
     # ========================================================
-    # Cabeçalhos superiores dos algoritmos
+    # Cabeçalhos superiores das implementações
     # ========================================================
 
-    largura_grupo = (
-        2 *
-        largura_dados
+    eixo.text(
+        0.30,
+        0.86,
+        "Python",
+        ha="center",
+        va="center",
+        transform=eixo.transAxes
     )
 
 
-    for indice, (
-        nome_algoritmo,
-        _
-    ) in enumerate(
-        resultados_algoritmos
-    ):
-
-        posicao_x = (
-            largura_tamanho +
-            (
-                indice +
-                0.5
-            ) *
-            largura_grupo
-        )
+    eixo.text(
+        0.58,
+        0.86,
+        "PyCpp",
+        ha="center",
+        va="center",
+        transform=eixo.transAxes
+    )
 
 
-        eixo.text(
-            posicao_x,
-            0.86,
-            f"{nome_algoritmo} - Entrada {nome_entrada}",
-            ha="center",
-            va="center",
-            transform=eixo.transAxes
-        )
+    eixo.text(
+        0.86,
+        0.86,
+        "Cpp",
+        ha="center",
+        va="center",
+        transform=eixo.transAxes
+    )
 
 
     eixo.plot(
@@ -476,12 +436,50 @@ def gerar_tabela(
     )
 
 
+    # ========================================================
+    # Título
+    # ========================================================
+
+    nome_entrada = formatar_nome_entrada(
+        tipo_entrada
+    )
+
+
+    eixo.set_title(
+        f"{nome_algoritmo} — "
+        f"Comparação Python × PyCpp × Cpp — "
+        f"Entrada {nome_entrada}",
+        pad=35
+    )
+
+
     plt.tight_layout()
 
 
-    caminho = (
+    nome_algoritmo_arquivo = formatar_nome_algoritmo(
+        nome_algoritmo
+    )
+
+
+    diretorio_algoritmo = (
         diretorio_tabelas /
-        f"table_{implementacao}_{tipo_entrada}.png"
+        nome_algoritmo_arquivo
+    )
+
+
+    diretorio_algoritmo.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+
+    caminho = (
+        diretorio_algoritmo /
+        (
+            "table_implementation_comparison_"
+            f"{nome_algoritmo_arquivo}_"
+            f"{tipo_entrada}.png"
+        )
     )
 
 
@@ -503,15 +501,24 @@ def gerar_tabela(
 
 def main():
 
-    for tipo_entrada in tipos_entrada:
+    for algoritmo_configurado in algoritmos_configurados:
 
-        gerar_tabela(
-            tipo_entrada
-        )
+        nome_algoritmo = algoritmo_configurado[
+            "nome"
+        ]
+
+
+        for tipo_entrada in tipos_entrada:
+
+            gerar_tabela(
+                nome_algoritmo,
+                tipo_entrada
+            )
 
 
     print(
-        f"Tabelas de {rotulo} geradas com sucesso."
+        "Tabelas comparativas entre Python, PyCpp e Cpp "
+        "geradas com sucesso."
     )
 
 

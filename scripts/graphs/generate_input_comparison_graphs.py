@@ -1,5 +1,4 @@
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -22,6 +21,9 @@ if len(sys.argv) != 3:
     raise RuntimeError(
         "Informe a implementação e o diretório da rodada."
     )
+
+
+implementacao = sys.argv[1].lower()
 
 
 diretorio_rodada = Path(
@@ -84,12 +86,16 @@ if len(algoritmos_configurados) == 0:
     )
 
 
+if len(tipos_entrada) == 0:
+
+    raise RuntimeError(
+        "Nenhum tipo de entrada foi configurado para o experimento."
+    )
+
+
 # ============================================================
 # Implementação analisada
 # ============================================================
-
-implementacao = sys.argv[1].lower()
-
 
 rotulos = {
     "python": "Python",
@@ -118,6 +124,7 @@ rotulo = rotulos[
 diretorio_graficos = (
     diretorio_rodada /
     "graphs" /
+    "input_comparison" /
     implementacao
 )
 
@@ -137,13 +144,11 @@ dados = pd.read_csv(
 )
 
 
-# Valores usados no eixo x.
 posicoes = list(
     range(len(tamanhos))
 )
 
 
-# Cria a pasta de gráficos caso ela ainda não exista.
 diretorio_graficos.mkdir(
     parents=True,
     exist_ok=True
@@ -151,26 +156,41 @@ diretorio_graficos.mkdir(
 
 
 # ============================================================
+# Configuração visual
+# ============================================================
+
+marcadores = [
+    "o",
+    "s",
+    "^",
+    "D",
+    "v",
+    "P",
+    "X"
+]
+
+
+# ============================================================
 # Funções auxiliares
 # ============================================================
 
 def obter_resultados(
-    tipo_entrada,
-    nome_algoritmo
+    nome_algoritmo,
+    tipo_entrada
 ):
 
-    dados_algoritmo = dados[
-        (dados["entrada"] == tipo_entrada) &
-        (dados["algoritmo"] == nome_algoritmo)
+    dados_filtrados = dados[
+        (dados["algoritmo"] == nome_algoritmo) &
+        (dados["entrada"] == tipo_entrada)
     ].copy()
 
 
-    dados_algoritmo = dados_algoritmo.sort_values(
+    dados_filtrados = dados_filtrados.sort_values(
         by="n"
     )
 
 
-    if dados_algoritmo.empty:
+    if dados_filtrados.empty:
 
         raise RuntimeError(
             "Não foram encontrados resultados para "
@@ -178,23 +198,32 @@ def obter_resultados(
         )
 
 
-    tamanhos_algoritmo = dados_algoritmo[
+    tamanhos_resultados = dados_filtrados[
         "n"
     ].tolist()
 
 
-    medias = dados_algoritmo[
+    medias = dados_filtrados[
         "media_ms"
     ].tolist()
 
 
-    desvios = dados_algoritmo[
+    desvios = dados_filtrados[
         "desvio_padrao_ms"
     ].tolist()
 
 
+    if tamanhos_resultados != tamanhos:
+
+        raise RuntimeError(
+            "Os tamanhos das entradas não correspondem "
+            f"à configuração para {nome_algoritmo} - "
+            f"{tipo_entrada}."
+        )
+
+
     return (
-        tamanhos_algoritmo,
+        tamanhos_resultados,
         medias,
         desvios
     )
@@ -205,34 +234,36 @@ def formatar_nome_entrada(
 ):
 
     if tipo_entrada == "crescente":
-
         return "Crescente"
 
-
     if tipo_entrada == "decrescente":
-
         return "Decrescente"
 
-
     if tipo_entrada == "aleatoria":
-
         return "Aleatória"
 
-
     if tipo_entrada == "reversao_bit":
-
         return "Reversão de Bit"
-
 
     return tipo_entrada
 
 
-def configurar_grafico_linhas(
+def formatar_nome_algoritmo(
+    nome_algoritmo
+):
+
+    return (
+        nome_algoritmo
+        .lower()
+        .replace(" ", "_")
+    )
+
+
+def configurar_grafico(
     eixo,
     escala_logaritmica=False
 ):
 
-    # Mostra os tamanhos das entradas no eixo x.
     eixo.set_xticks(
         posicoes
     )
@@ -253,7 +284,6 @@ def configurar_grafico_linhas(
     )
 
 
-    # Define a escala do eixo y.
     if escala_logaritmica:
 
         eixo.set_yscale(
@@ -262,13 +292,11 @@ def configurar_grafico_linhas(
 
     else:
 
-        # Aumenta a quantidade de divisões no eixo y.
         eixo.yaxis.set_major_locator(
             MaxNLocator(nbins=10)
         )
 
 
-    # Grade quadriculada com linhas tracejadas.
     eixo.grid(
         True,
         which="both",
@@ -280,95 +308,37 @@ def configurar_grafico_linhas(
 
     eixo.legend()
 
+
 # ============================================================
-# Geração das figuras comparativas
+# Geração dos gráficos por algoritmo e implementação
 # ============================================================
 
-def gerar_figura(
+def gerar_grafico(
+    nome_algoritmo,
     escala_logaritmica,
     nome_arquivo
 ):
 
-    # Organiza os tipos de entrada em duas colunas.
-    quantidade_colunas = 2
-
-    quantidade_linhas = math.ceil(
-        len(tipos_entrada) /
-        quantidade_colunas
-    )
-
-
-    figura, eixos = plt.subplots(
-        quantidade_linhas,
-        quantidade_colunas,
+    figura, eixo = plt.subplots(
         figsize=(
-            16,
-            5 * quantidade_linhas
-        ),
-        squeeze=False
+            10,
+            6
+        )
     )
-
-
-    eixos_lista = eixos.flatten()
-
-
-    # Marcadores usados para diferenciar os algoritmos.
-    marcadores = [
-        "o",
-        "s",
-        "^",
-        "D",
-        "v",
-        "P",
-        "X"
-    ]
 
 
     for indice_entrada, tipo_entrada in enumerate(
         tipos_entrada
     ):
 
-        eixo = eixos_lista[
-            indice_entrada
-        ]
-
-
-        for indice_algoritmo, algoritmo_configurado in enumerate(
-            algoritmos_configurados
-        ):
-
-            nome_algoritmo = algoritmo_configurado[
-                "nome"
-            ]
-
-
-            (
-                tamanhos_algoritmo,
-                medias,
-                desvios
-            ) = obter_resultados(
-                tipo_entrada,
-                nome_algoritmo
-            )
-
-
-            if tamanhos_algoritmo != tamanhos:
-
-                raise RuntimeError(
-                    "Os tamanhos das entradas não correspondem "
-                    f"à configuração para o algoritmo {nome_algoritmo}."
-                )
-
-
-            eixo.plot(
-                posicoes,
-                medias,
-                marker=marcadores[
-                    indice_algoritmo %
-                    len(marcadores)
-                ],
-                label=nome_algoritmo
-            )
+        (
+            tamanhos_resultados,
+            medias,
+            desvios
+        ) = obter_resultados(
+            nome_algoritmo,
+            tipo_entrada
+        )
 
 
         nome_entrada = formatar_nome_entrada(
@@ -376,29 +346,21 @@ def gerar_figura(
         )
 
 
-        eixo.set_title(
-            f"Entrada {nome_entrada}"
+        eixo.plot(
+            posicoes,
+            medias,
+            marker=marcadores[
+                indice_entrada %
+                len(marcadores)
+            ],
+            label=nome_entrada
         )
 
 
-        configurar_grafico_linhas(
-            eixo,
-            escala_logaritmica=escala_logaritmica
-        )
-
-
-    # Oculta eixos não utilizados caso a quantidade de tipos
-    # de entrada não complete a última linha da figura.
-    for indice_eixo in range(
-        len(tipos_entrada),
-        len(eixos_lista)
-    ):
-
-        eixos_lista[
-            indice_eixo
-        ].set_visible(
-            False
-        )
+    configurar_grafico(
+        eixo,
+        escala_logaritmica=escala_logaritmica
+    )
 
 
     if escala_logaritmica:
@@ -410,22 +372,15 @@ def gerar_figura(
         nome_escala = "Escala Normal"
 
 
-    figura.suptitle(
-        (
-            "Comparação entre os algoritmos — "
-            f"{rotulo} — {nome_escala}"
-        )
+    eixo.set_title(
+        f"{nome_algoritmo} — "
+        f"{rotulo} — "
+        f"Comparação entre Tipos de Entrada — "
+        f"{nome_escala}"
     )
 
 
-    plt.tight_layout(
-        rect=[
-            0,
-            0,
-            1,
-            0.95
-        ]
-    )
+    plt.tight_layout()
 
 
     caminho = (
@@ -451,34 +406,53 @@ def gerar_figura(
 
 def main():
 
-    gerar_figura(
-        escala_logaritmica=False,
-        nome_arquivo=(
-            f"comparison_{implementacao}_normal.png"
-        )
-    )
+    for algoritmo_configurado in algoritmos_configurados:
+
+        nome_algoritmo = algoritmo_configurado[
+            "nome"
+        ]
 
 
-    gerar_figura(
-        escala_logaritmica=True,
-        nome_arquivo=(
-            f"comparison_{implementacao}_log.png"
+        nome_algoritmo_arquivo = formatar_nome_algoritmo(
+            nome_algoritmo
         )
-    )
+
+
+        gerar_grafico(
+            nome_algoritmo,
+            escala_logaritmica=False,
+            nome_arquivo=(
+                "graph_input_comparison_"
+                f"{nome_algoritmo_arquivo}_"
+                f"{implementacao}_normal.png"
+            )
+        )
+
+
+        gerar_grafico(
+            nome_algoritmo,
+            escala_logaritmica=True,
+            nome_arquivo=(
+                "graph_input_comparison_"
+                f"{nome_algoritmo_arquivo}_"
+                f"{implementacao}_log.png"
+            )
+        )
 
 
     print(
-        f"Gráficos de {rotulo} gerados com sucesso."
+        f"Gráficos comparativos entre tipos de entrada "
+        f"para {rotulo} gerados com sucesso."
     )
 
 
-    # Exibe o caminho a partir da pasta raiz do projeto.
     caminho_exibicao = (
         Path(diretorio_projeto.name) /
         diretorio_graficos.relative_to(
             diretorio_projeto
         )
     )
+
 
     print(
         "Arquivos salvos em:",

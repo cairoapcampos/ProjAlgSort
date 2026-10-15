@@ -219,13 +219,23 @@ python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_R
 
 echo
 
-# Gera as tabelas da implementação Python.
-python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera as tabelas de comparação entre algoritmos em Python.
+python scripts/tables/generate_algorithm_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
-# Gera os gráficos da implementação Python.
-python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera os gráficos de comparação entre algoritmos em Python.
+python scripts/graphs/generate_algorithm_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera as tabelas comparativas entre os tipos de entrada em Python.
+python scripts/tables/generate_input_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera os gráficos comparativos entre os tipos de entrada em Python.
+python scripts/graphs/generate_input_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -239,8 +249,8 @@ echo "============================================"
 echo "Executando experimento em C++"
 echo "============================================"
 
-# Compila o benchmark C++ utilizando C++17 e otimização -O3.
-g++ -std=c++17 -O3 \
+# Compila o benchmark C++ em modo Release: C++17, -O3 e -DNDEBUG.
+g++ -std=c++17 -O3 -DNDEBUG \
     language/cpp/benchmark_cpp.cpp \
     language/cpp/sorting_algorithms.cpp \
     -o language/cpp/benchmark_cpp
@@ -262,13 +272,23 @@ python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_R
 
 echo
 
-# Gera as tabelas da implementação C++.
-python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera as tabelas de comparação entre algoritmos em C++.
+python scripts/tables/generate_algorithm_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
-# Gera os gráficos da implementação C++.
-python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera os gráficos de comparação entre algoritmos em C++.
+python scripts/graphs/generate_algorithm_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera as tabelas comparativas entre os tipos de entrada em C++.
+python scripts/tables/generate_input_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera os gráficos comparativos entre os tipos de entrada em C++.
+python scripts/graphs/generate_input_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -295,10 +315,13 @@ echo
 # Configura o projeto CMake.
 # O Python e o nanobind utilizados são os pertencentes
 # ao ambiente virtual atualmente ativado.
+# Usa o mesmo g++ do benchmark C++ puro. Com GCC,
+# CMAKE_BUILD_TYPE=Release aplica -O3 e -DNDEBUG.
 cmake \
     -S language/pycpp \
     -B language/pycpp/build \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_COMPILER="$(command -v g++)" \
     -DPython_EXECUTABLE="$(which python)" \
     -Dnanobind_DIR="$(python -m nanobind --cmake_dir)"
 
@@ -330,13 +353,23 @@ python scripts/statistics/calculate_statistics.py "$IMPLEMENTACAO" "$DIRETORIO_R
 
 echo
 
-# Gera as tabelas da implementação PyCpp.
-python scripts/tables/generate_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera as tabelas de comparação entre algoritmos em PyCpp.
+python scripts/tables/generate_algorithm_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 echo
 
-# Gera os gráficos da implementação PyCpp.
-python scripts/graphs/generate_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+# Gera os gráficos de comparação entre algoritmos em PyCpp.
+python scripts/graphs/generate_algorithm_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera as tabelas comparativas entre os tipos de entrada em PyCpp.
+python scripts/tables/generate_input_comparison_tables.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
+
+echo
+
+# Gera os gráficos comparativos entre os tipos de entrada em PyCpp.
+python scripts/graphs/generate_input_comparison_graphs.py "$IMPLEMENTACAO" "$DIRETORIO_RODADA"
 
 
 # ============================================================
@@ -349,13 +382,13 @@ echo "Gerando comparações"
 echo "============================================"
 echo
 
-# Gera as tabelas comparativas das três implementações.
-python scripts/tables/generate_comparison_tables.py "$DIRETORIO_RODADA"
+# Gera as tabelas de comparação entre Python, PyCpp e Cpp.
+python scripts/tables/generate_implementation_comparison_tables.py "$DIRETORIO_RODADA"
 
 echo
 
-# Gera os gráficos comparativos das três implementações.
-python scripts/graphs/generate_comparison_graphs.py "$DIRETORIO_RODADA"
+# Gera os gráficos de comparação entre Python, PyCpp e Cpp.
+python scripts/graphs/generate_implementation_comparison_graphs.py "$DIRETORIO_RODADA"
 
 
 # ============================================================

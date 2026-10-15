@@ -72,15 +72,31 @@ ProjAlgSort/
 │       │   └── summaries/
 │       │       └── summary_*.csv
 │       ├── tables/
-│       │   ├── python/
-│       │   ├── cpp/
-│       │   ├── pycpp/
-│       │   └── comparison/
+│       │   ├── algorithm_comparison/
+│       │   │   ├── python/
+│       │   │   ├── cpp/
+│       │   │   └── pycpp/
+│       │   ├── implementation_comparison/
+│       │   │   ├── radix_sort/
+│       │   │   ├── heap_sort/
+│       │   │   └── shell_sort/
+│       │   └── input_comparison/
+│       │       ├── python/
+│       │       ├── cpp/
+│       │       └── pycpp/
 │       └── graphs/
-│           ├── python/
-│           ├── cpp/
-│           ├── pycpp/
-│           └── comparison/
+│           ├── algorithm_comparison/
+│           │   ├── python/
+│           │   ├── cpp/
+│           │   └── pycpp/
+│           ├── implementation_comparison/
+│           │   ├── radix_sort/
+│           │   ├── heap_sort/
+│           │   └── shell_sort/
+│           └── input_comparison/
+│               ├── python/
+│               ├── cpp/
+│               └── pycpp/
 │
 ├── scripts/
 │   ├── input/
@@ -88,11 +104,13 @@ ProjAlgSort/
 │   ├── statistics/
 │   │   └── calculate_statistics.py
 │   ├── tables/
-│   │   ├── generate_tables.py
-│   │   └── generate_comparison_tables.py
+│   │   ├── generate_algorithm_comparison_tables.py
+│   │   ├── generate_implementation_comparison_tables.py
+│   │   └── generate_input_comparison_tables.py
 │   └── graphs/
-│       ├── generate_graphs.py
-│       └── generate_comparison_graphs.py
+│       ├── generate_algorithm_comparison_graphs.py
+│       ├── generate_implementation_comparison_graphs.py
+│       └── generate_input_comparison_graphs.py
 │
 ├── play.sh
 ├── README.md
@@ -110,11 +128,13 @@ Os scripts auxiliares ficam concentrados em `scripts/` e são separados por fun�
 ```text
 scripts/input/       → geração das entradas
 scripts/statistics/  → cálculo de média e desvio padrão
-scripts/tables/      → geração das tabelas individuais e comparativas
-scripts/graphs/      → geração dos gráficos individuais e comparativos
+scripts/tables/      → geração das tabelas das três perspectivas de comparação
+scripts/graphs/      → geração dos gráficos das três perspectivas de comparação
 ```
 
-Os scripts `calculate_statistics.py`, `generate_tables.py` e `generate_graphs.py` são reutilizados pelas três implementações. A implementação analisada é informada por parâmetro: `python`, `cpp` ou `pycpp`.
+O script `calculate_statistics.py` é reutilizado pelas três implementações. Os scripts de comparação entre algoritmos e entre tipos de entrada também recebem como parâmetro a implementação analisada: `python`, `cpp` ou `pycpp`.
+
+Os resultados gráficos e tabulares são organizados em três perspectivas: comparação entre algoritmos (`algorithm_comparison`), comparação entre implementações (`implementation_comparison`) e comparação entre tipos de entrada (`input_comparison`).
 
 ---
 
